@@ -561,15 +561,31 @@
                             <h3 class="title">{{ __('FDR Status') }}</h3>
                         </div>
                         <div class="site-card-body">
-                            <div class="col-xl-6">
-                                <div class="site-input-groups">
-                                    <label class="box-input-label" for="">{{ __('Status:') }}</label>
-                                    <div class="switch-field same-type">
-                                        <input type="radio" id="radio-five" name="status" checked=""
-                                            value="1" />
-                                        <label for="radio-five">{{ __('Active') }}</label>
-                                        <input type="radio" id="radio-six" name="status" value="0" />
-                                        <label for="radio-six">{{ __('Deactivate') }}</label>
+                            <div class="row">
+
+                                <div class="col-xl-6">
+                                    <div class="site-input-groups">
+                                        <label class="box-input-label" for="">{{ __('Status:') }}</label>
+                                        <div class="switch-field same-type">
+                                            <input type="radio" id="radio-five" name="status" checked=""
+                                                value="1" />
+                                            <label for="radio-five">{{ __('Active') }}</label>
+                                            <input type="radio" id="radio-six" name="status" value="0" />
+                                            <label for="radio-six">{{ __('Deactivate') }}</label>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="col-xl-6">
+                                    <div class="site-input-groups">
+                                        <label class="box-input-label" for="">{{ __('Autostart On Slots Completed:') }}</label>
+                                        <div class="switch-field same-type">
+                                            <input type="radio" id="radio-autostart-yes" name="autostart_on_slots_completed" checked=""
+                                                value="1" />
+                                            <label for="radio-autostart-yes">{{ __('Yes') }}</label>
+                                            <input type="radio" id="radio-auto-start-no" name="autostart_on_slots_completed" value="0" />
+                                            <label for="radio-auto-start-no">{{ __('No') }}</label>
+                                        </div>
                                     </div>
                                 </div>
                             </div>

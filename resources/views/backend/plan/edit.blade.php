@@ -573,6 +573,19 @@
                                     </div>
                                 </div>
                             </div>
+                            <div class="col-xl-6">
+                                <div class="site-input-groups">
+                                    <label class="box-input-label" for="">{{ __('Autostart On Slots Completed:') }}</label>
+                                    <div class="switch-field same-type">
+                                        <input type="radio" id="radio-autostart-yes" name="autostart_on_slots_completed"
+                                            @checked($plan->autostart_on_slots_completed) value="1" />
+                                        <label for="radio-autostart-yes">{{ __('Yes') }}</label>
+                                        <input type="radio" id="radio-autostart-no" name="autostart_on_slots_completed"
+                                            @checked(!$plan->autostart_on_slots_completed) value="0" />
+                                        <label for="radio-autostart-no">{{ __('No') }}</label>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
 

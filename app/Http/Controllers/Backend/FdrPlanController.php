@@ -125,6 +125,7 @@ class FdrPlanController extends Controller
             'increment_charge_type' => $input['increment_charge_type'],
             'decrement_charge_type' => $input['decrement_charge_type'],
             'add_maturity_platform_fee' => $input['add_maturity_platform_fee'],
+            'autostart_on_slots_completed' => $input['autostart_on_slots_completed'],
             'maturity_platform_fee' => $request->float('maturity_platform_fee'),
             'status' => $input['status'],
         ];
@@ -162,6 +163,7 @@ class FdrPlanController extends Controller
             'max_increment' => 'required_if:is_add_fund_fdr,1',
             'is_deduct_fund_fdr' => 'required',
             'decrement_type' => 'required',
+            'autostart_on_slots_completed' => 'required',
             'decrement_times' => 'required_if:decrement_type,fixed',
             'min_decrement' => 'required_if:is_deduct_fund_fdr,1',
             'max_decrement' => 'required_if:is_deduct_fund_fdr,1',
@@ -178,6 +180,7 @@ class FdrPlanController extends Controller
             'intervel.required' => 'Please specify the interval.',
             'period.required' => 'The period field is required.',
             'is_add_fund_fdr.required' => 'Please specify if add fund to FDR is required.',
+            'autostart_on_slots_completed.required' => 'Please specify Autostart option.',
             'increment_type.required' => 'The increment type is required.',
             'increment_times.required_if' => 'Increment times is required when the increment type is fixed.',
             'min_increment.required_if' => 'The minimum increment is required when add fund FDR is enabled.',
@@ -233,6 +236,7 @@ class FdrPlanController extends Controller
             'decrement_charge_type' => $input['decrement_charge_type'],
             'add_maturity_platform_fee' => $input['add_maturity_platform_fee'],
             'maturity_platform_fee' => $request->float('maturity_platform_fee'),
+            'autostart_on_slots_completed' => $input['autostart_on_slots_completed'],
             'status' => $input['status'],
         ];
 
