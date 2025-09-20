@@ -34,6 +34,8 @@
                                     </div>
                                     <div>{{ $plan->intervel }} {{ __('Days') }}</div>
                                 </div>
+
+                                @if($plan->start_date != null)
                                 <div class="single">
                                     <div><span><i data-lucide="check"></i></span> {{ __('Start Date') }}
                                     </div>
@@ -41,6 +43,9 @@
                                         {{ $plan->start_date }}
                                     </div>
                                 </div>
+                                @endif
+
+                                @if($plan->end_date != null)
                                 <div class="single">
                                     <div><span><i data-lucide="check"></i></span> {{ __('End Date') }}
                                     </div>
@@ -48,6 +53,8 @@
                                         {{ $plan->end_date }}
                                     </div>
                                 </div>
+                                @endif
+                                @if($plan->maximum_number != null)
                                 <div class="single">
                                     <div><span><i data-lucide="check"></i></span> {{ __('Maximum Slots') }}
                                     </div>
@@ -55,6 +62,9 @@
                                         {{ $plan->maximum_number }} {{ __('Slots') }}
                                     </div>
                                 </div>
+                                @endif
+
+                                @if($plan->total_number != null)
                                 <div class="single">
                                     <div><span><i data-lucide="check"></i></span> {{ __('Slots Allocated') }}
                                     </div>
@@ -62,6 +72,7 @@
                                         {{ $plan->total_number }} {{ __($plan->total_number == 1 ? 'Slot' : 'Slots') }}
                                     </div>
                                 </div>
+                                @endif
                                 <div class="single">
                                     <div><span><i data-lucide="check"></i></span>{{ __('Profit Rate') }}
                                     </div>

@@ -34,20 +34,46 @@
                                     </div>
                                     <div>{{ $plan->intervel }} {{ __('Days') }}</div>
                                 </div>
+                                @if($plan->start_date != null)
                                 <div class="single">
                                     <div><span><i data-lucide="check"></i></span> {{ __('Start Date:') }}
                                     </div>
                                     <div class="value">
-                                        {{ $selectFdrPlan->start_date }}
+                                        {{ $plan->start_date }}
                                     </div>
                                 </div>
+                                @endif
+
+                                @if($plan->end_date != null)
                                 <div class="single">
                                     <div><span><i data-lucide="check"></i></span> {{ __('End Date') }}
                                     </div>
                                     <div class="value">
-                                        {{ $selectFdrPlan->end_date }}
+                                        {{ $plan->end_date }}
                                     </div>
                                 </div>
+                                @endif
+
+                                @if($plan->maximum_number != null)
+                                <div class="single">
+                                    <div><span><i data-lucide="check"></i></span> {{ __('Maximum Slots') }}
+                                    </div>
+                                    <div class="value">
+                                        {{ $plan->maximum_number }}
+                                    </div>
+                                </div>
+                                @endif
+
+                                @if($plan->total_number != null)
+                                <div class="single">
+                                    <div><span><i data-lucide="check"></i></span> {{ __('Allocated Slots') }}
+                                    </div>
+                                    <div class="value">
+                                        {{ $plan->total_number }} {{ __('Slots') }}
+                                    </div>
+                                </div>
+                                @endif
+
                                 <div class="single">
                                     <div><span><i data-lucide="check"></i></span>{{ __('Profit Rate') }}
                                     </div>

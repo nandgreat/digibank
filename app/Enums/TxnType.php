@@ -29,6 +29,7 @@ enum TxnType: string
     case DpsMaturity = 'dps_maturity';
     case DpsCancelled = 'dps_cancelled';
     case Fdr = 'fdr';
+    case GiftCard = 'gift_card';
     case FdrInstallment = 'fdr_installment';
     case FdrMaturityFee = 'fdr_maturity_fee';
     case FdrCancelled = 'fdr_cancelled';

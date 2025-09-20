@@ -202,6 +202,8 @@ class FdrPlanController extends Controller
         $plan = FdrPlan::findOrFail($id);
         $input = $request->all();
 
+        Log::info($input);
+
         $finalData = [
             'name' => $input['name'],
             'badge' => $input['badge'],

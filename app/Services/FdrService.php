@@ -6,15 +6,18 @@ use App\Enums\FdrStatus;
 use App\Enums\TxnStatus;
 use App\Enums\TxnType;
 use App\Facades\Txn\Txn;
+use App\Models\Currency;
 use App\Models\Fdr;
 use App\Models\FDRTransaction;
 use App\Models\LevelReferral;
+use App\Models\UserWallet;
 use App\Traits\NotifyTrait;
 use App\Traits\Payment;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
+use Log;
 
 class FdrService
 {
@@ -58,6 +61,24 @@ class FdrService
 
         $plan->increment('total_number', 1);
 
+        if (setting('fdr_level')) {
+            $level = LevelReferral::where('type', 'fdr')->max('the_order') + 1;
+            creditReferralBonus($user, 'fdr', $fdr->amount, $level);
+        }
+
+        $user->balance -= $fdr->amount;
+        $user->save();
+
+        $currency = setting('site_currency', 'global');
+
+        (new Txn)->new($fdr->amount, 0, $fdr->amount, 'System', 'FDR Plan Subscribed #' . $fdr->fdr_id . '', TxnType::Fdr, TxnStatus::Success, '', null, $user->id, null, 'User');
+
+        $trx = \App\Models\FDRTransaction::where('fdr_id', $fdr->id)->where('paid_amount', null)->first();
+
+        $fdr->status = FdrStatus::NotStarted->value;
+        $fdr->save();
+
+
         if ($plan->total_number == $plan->maximum_number && $plan->autostart_on_slots_completed) {
             $this->startFdr($plan, $user, $fdr);
         }
@@ -72,12 +93,6 @@ class FdrService
         foreach ($fdrs as $fdr) {
 
             $user = $fdr->user;
-
-            if ($user->balance < $fdr->amount) {
-                $fdr->status = FdrStatus::Closed->value;
-                $fdr->save();
-                return;
-            }
 
             $total_installment = (int) $plan->locked / (int) $plan->intervel;
 
@@ -105,12 +120,7 @@ class FdrService
                 creditReferralBonus($user, 'fdr', $fdr->amount, $level);
             }
 
-            $user->balance -= $fdr->amount;
-            $user->save();
-
             $currency = setting('site_currency', 'global');
-
-            (new Txn)->new($fdr->amount, 0, $fdr->amount, 'System', 'FDR Plan Subscribed #' . $fdr->fdr_id . '', TxnType::Fdr, TxnStatus::Success, '', null, $user->id, null, 'User');
 
             $trx = \App\Models\FDRTransaction::where('fdr_id', $fdr->id)->where('paid_amount', null)->first();
 
@@ -183,17 +193,27 @@ class FdrService
         // Get currency symbol
         $currency = setting('currency_symbol', 'global');
 
+        Log::info("our currency");
+        Log::info($currency);
+
         // Check user balance
         $total_amount = $plan->increment_charge_type ? $request->increase_amount + $plan->increment_fee : $request->increase_amount;
         if ($total_amount >= $fdr->user->balance) {
             throw ValidationException::withMessages(['error' => __('Insufficent Balance.')]);
         }
 
+        $walletCurrency = Currency::where('symbol', $currency)->first();
+
+        $userWallet = UserWallet::where('user_id', $fdr->user->id)->where('currency_id', $walletCurrency->id)->first();
+
         // Limit check & increase
         if ($plan->increment_type == 'unlimited' || $plan->increment_type == 'fixed' && $plan->increment_times > $fdr->increment_count) {
             $fdr->increment_count += 1;
             if ($plan->increment_charge_type) {
                 $fdr->user->decrement('balance', $plan->increment_fee);
+                if ($userWallet) {
+                    $userWallet->decrement('balance',  $plan->increment_fee);
+                }
             }
         } else {
             throw ValidationException::withMessages(['error' => __('You reached the increment limit!')]);
@@ -205,6 +225,10 @@ class FdrService
 
         // Deduct balance from user
         $fdr->user->decrement('balance', $request->integer('increase_amount'));
+
+        if ($userWallet) {
+            $userWallet->decrement('balance',  $request->integer('increase_amount'));
+        }
 
         // Calculate interest amount
         $intereset_amount = ($fdr->amount / 100) * $plan->interest_rate;
@@ -271,6 +295,11 @@ class FdrService
             throw ValidationException::withMessages(['error' => __('Insufficent Balance.')]);
         }
 
+        $walletCurrency = Currency::where('symbol', $currency)->first();
+
+        $userWallet = UserWallet::where('user_id', $fdr->user->id)->where('currency_id', $walletCurrency->id)->first();
+
+
         // Limit check & decrease
         $charge = 0;
         if ($plan->decrement_type == 'unlimited' || $plan->decrement_type == 'fixed' && $plan->decrement_times > $fdr->decrement_count) {
@@ -288,6 +317,10 @@ class FdrService
 
         // Decrease amount added to user balance
         $fdr->user->increment('balance', $request->integer('decrease_amount') - $charge);
+
+        if ($userWallet) {
+            $userWallet->increment('balance',  $request->integer('decrease_amount') - $charge);
+        }
 
         (new Txn)->new($request->integer('decrease_amount'), $charge, $total_amount, 'System', 'FDR Decreased #' . $fdr->fdr_id . '', TxnType::FdrDecrease, TxnStatus::Success, null, null, $fdr->user_id, null, 'User');
 

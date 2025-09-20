@@ -65,95 +65,95 @@
                 </div>
             </div>
             @php
-                $dps_plans = App\Models\DpsPlan::active()->get();
-                $fdr_plans = App\Models\FdrPlan::active()->get();
-                $loan_plans = App\Models\LoanPlan::active()->get();
+            $dps_plans = App\Models\DpsPlan::active()->get();
+            $fdr_plans = App\Models\FdrPlan::active()->get();
+            $loan_plans = App\Models\LoanPlan::active()->get();
             @endphp
             <div class="tab-content" id="myTabContent">
                 <div class="tab-pane fade show active" id="dps-tab-pane" role="tabpanel" aria-labelledby="dps-tab"
                     tabindex="0">
                     <div class="row gy-30">
                         @foreach ($dps_plans as $plan)
-                            <div class="col-xxl-4 col-xl-4 col-lg-6">
-                                <div class="price-item">
-                                    <div class="price-heading">
-                                        <h3 class="title">{{ $plan->name }}</h3>
-                                    </div>
-                                    <div class="price-value">
-                                        <sup class="dollar">{{ setting('currency_symbol', 'global') }}</sup>
-                                        <h4 class="title">{{ $plan->per_installment }}</h4>
-                                        <sub>/{{ $plan->interval }} {{ __('Days') }}</sub>
-                                    </div>
-                                    <div class="price-list">
-                                        <ul>
-                                            <li>
-                                                <div class="list-item">
-                                                    <span class="icon">
-                                                        <img src="{{ asset('front/theme-2') }}/images/icons/check-black.svg"
-                                                            alt="check">
-                                                    </span>
-                                                    <span class="title">{{ __('Interest Rate') }} :
-                                                        {{ $plan->interest_rate }}%</span>
-                                                </div>
-                                            </li>
-                                            <li>
-                                                <div class="list-item">
-                                                    <span class="icon">
-                                                        <img src="{{ asset('front/theme-2') }}/images/icons/check-black.svg"
-                                                            alt="check">
-                                                    </span>
-                                                    <span class="title">{{ __('Number of Installments') }} :
-                                                        {{ $plan->total_installment }}</span>
-                                                </div>
-                                            </li>
-                                            <li>
-                                                <div class="list-item">
-                                                    <span class="icon">
-                                                        <img src="{{ asset('front/theme-2') }}/images/icons/check-black.svg"
-                                                            alt="check">
-                                                    </span>
-                                                    <span class="title">{{ __('Per Installment') }} :
-                                                        {{ $currencySymbol . $plan->per_installment }}</span>
-                                                </div>
-                                            </li>
-                                            <li>
-                                                <div class="list-item">
-                                                    <span class="icon">
-                                                        <img src="{{ asset('front/theme-2') }}/images/icons/check-black.svg"
-                                                            alt="check">
-                                                    </span>
-                                                    <span class="title">{{ __('Installment Slice') }} :
-                                                        {{ $plan->interval }} {{ __('Days') }}</span>
-                                                </div>
-                                            </li>
-                                            <li>
-                                                <div class="list-item">
-                                                    <span class="icon">
-                                                        <img src="{{ asset('front/theme-2') }}/images/icons/check-black.svg"
-                                                            alt="check">
-                                                    </span>
-                                                    <span class="title">{{ __('All Deposits') }} :
-                                                        {{ $currencySymbol . $plan->total_deposit }}</span>
-                                                </div>
-                                            </li>
-                                            <li>
-                                                <div class="list-item">
-                                                    <span class="icon">
-                                                        <img src="{{ asset('front/theme-2') }}/images/icons/check-black.svg"
-                                                            alt="check">
-                                                    </span>
-                                                    <span class="title">{{ __('Final Maturity') }} :
-                                                        {{ $currencySymbol . $plan->total_mature_amount }}</span>
-                                                </div>
-                                            </li>
-                                        </ul>
-                                    </div>
-                                    <div class="price-link">
-                                        <a href="{{ route('user.dps.subscribe', $plan->id) }}"
-                                            class="site-btn gdt-btn w-100">{{ __('Subscribe') }}</a>
-                                    </div>
+                        <div class="col-xxl-4 col-xl-4 col-lg-6">
+                            <div class="price-item">
+                                <div class="price-heading">
+                                    <h3 class="title">{{ $plan->name }}</h3>
+                                </div>
+                                <div class="price-value">
+                                    <sup class="dollar">{{ setting('currency_symbol', 'global') }}</sup>
+                                    <h4 class="title">{{ $plan->per_installment }}</h4>
+                                    <sub>/{{ $plan->interval }} {{ __('Days') }}</sub>
+                                </div>
+                                <div class="price-list">
+                                    <ul>
+                                        <li>
+                                            <div class="list-item">
+                                                <span class="icon">
+                                                    <img src="{{ asset('front/theme-2') }}/images/icons/check-black.svg"
+                                                        alt="check">
+                                                </span>
+                                                <span class="title">{{ __('Interest Rate') }} :
+                                                    {{ $plan->interest_rate }}%</span>
+                                            </div>
+                                        </li>
+                                        <li>
+                                            <div class="list-item">
+                                                <span class="icon">
+                                                    <img src="{{ asset('front/theme-2') }}/images/icons/check-black.svg"
+                                                        alt="check">
+                                                </span>
+                                                <span class="title">{{ __('Number of Installments') }} :
+                                                    {{ $plan->total_installment }}</span>
+                                            </div>
+                                        </li>
+                                        <li>
+                                            <div class="list-item">
+                                                <span class="icon">
+                                                    <img src="{{ asset('front/theme-2') }}/images/icons/check-black.svg"
+                                                        alt="check">
+                                                </span>
+                                                <span class="title">{{ __('Per Installment') }} :
+                                                    {{ $currencySymbol . $plan->per_installment }}</span>
+                                            </div>
+                                        </li>
+                                        <li>
+                                            <div class="list-item">
+                                                <span class="icon">
+                                                    <img src="{{ asset('front/theme-2') }}/images/icons/check-black.svg"
+                                                        alt="check">
+                                                </span>
+                                                <span class="title">{{ __('Installment Slice') }} :
+                                                    {{ $plan->interval }} {{ __('Days') }}</span>
+                                            </div>
+                                        </li>
+                                        <li>
+                                            <div class="list-item">
+                                                <span class="icon">
+                                                    <img src="{{ asset('front/theme-2') }}/images/icons/check-black.svg"
+                                                        alt="check">
+                                                </span>
+                                                <span class="title">{{ __('All Deposits') }} :
+                                                    {{ $currencySymbol . $plan->total_deposit }}</span>
+                                            </div>
+                                        </li>
+                                        <li>
+                                            <div class="list-item">
+                                                <span class="icon">
+                                                    <img src="{{ asset('front/theme-2') }}/images/icons/check-black.svg"
+                                                        alt="check">
+                                                </span>
+                                                <span class="title">{{ __('Final Maturity') }} :
+                                                    {{ $currencySymbol . $plan->total_mature_amount }}</span>
+                                            </div>
+                                        </li>
+                                    </ul>
+                                </div>
+                                <div class="price-link">
+                                    <a href="{{ route('user.dps.subscribe', $plan->id) }}"
+                                        class="site-btn gdt-btn w-100">{{ __('Subscribe') }}</a>
                                 </div>
                             </div>
+                        </div>
                         @endforeach
                     </div>
                 </div>
@@ -161,96 +161,144 @@
                     tabindex="0">
                     <div class="row">
                         @foreach ($fdr_plans as $plan)
-                            <div class="col-xxl-4 col-xl-4">
-                                <div class="price-item">
-                                    <div class="price-heading">
-                                        <h3 class="title">{{ $plan->name }}</h3>
-                                    </div>
-                                    <div class="price-value">
-                                        <h4 class="title">{{ $plan->interest_rate }}</h4>
-                                        <sup class="dollar">%</sup>
-                                        <sub>/{{ $plan->intervel }} {{ __('Days') }}</sub>
-                                    </div>
-                                    <div class="price-list">
-                                        <ul>
-                                            <li>
-                                                <div class="list-item">
-                                                    <span class="icon">
-                                                        <img src="{{ asset('front/theme-2') }}/images/icons/check-black.svg"
-                                                            alt="check">
-                                                    </span>
-                                                    <span class="title">{{ __('Lock In Period') }} :
-                                                        {{ $plan->locked }} {{ __('Days') }}</span>
-                                                </div>
-                                            </li>
-                                            <li>
-                                                <div class="list-item">
-                                                    <span class="icon">
-                                                        <img src="{{ asset('front/theme-2') }}/images/icons/check-black.svg"
-                                                            alt="check">
-                                                    </span>
-                                                    <span class="title">{{ __('Get Profit Every') }} :
-                                                        {{ $plan->intervel }} {{ __('Days') }}</span>
-                                                </div>
-                                            </li>
-                                            <li>
-                                                <div class="list-item">
-                                                    <span class="icon">
-                                                        <img src="{{ asset('front/theme-2') }}/images/icons/check-black.svg"
-                                                            alt="check">
-                                                    </span>
-                                                    <span class="title">{{ __('Profit Rate') }} :
-                                                        {{ $plan->interest_rate }}%</span>
-                                                </div>
-                                            </li>
-                                            <li>
-                                                <div class="list-item">
-                                                    <span class="icon">
-                                                        <img src="{{ asset('front/theme-2') }}/images/icons/check-black.svg"
-                                                            alt="check">
-                                                    </span>
-                                                    <span class="title">{{ __('Minimum FDR') }} :
-                                                        {{ $currencySymbol . $plan->minimum_amount }}</span>
-                                                </div>
-                                            </li>
-                                            <li>
-                                                <div class="list-item">
-                                                    <span class="icon">
-                                                        <img src="{{ asset('front/theme-2') }}/images/icons/check-black.svg"
-                                                            alt="check">
-                                                    </span>
-                                                    <span class="title">{{ __('Miximum FDR') }} :
-                                                        {{ $currencySymbol . $plan->maximum_amount }}</span>
-                                                </div>
-                                            </li>
-                                            <li>
-                                                <div class="list-item">
-                                                    <span class="icon">
-                                                        <img src="{{ asset('front/theme-2') }}/images/icons/check-black.svg"
-                                                            alt="check">
-                                                    </span>
-                                                    <span class="title">{{ __('Compounding') }} :
-                                                        {{ $plan->is_compounding ? 'Yes' : 'No' }}</span>
-                                                </div>
-                                            </li>
-                                            <li>
-                                                <div class="list-item">
-                                                    <span class="icon">
-                                                        <img src="{{ asset('front/theme-2') }}/images/icons/check-black.svg"
-                                                            alt="check">
-                                                    </span>
-                                                    <span class="title">{{ __('Cancel In') }} :
-                                                        {{ $plan->cancel_type == 'anytime' ? 'Anytime' : $plan->cancel_days . ' Days' }}</span>
-                                                </div>
-                                            </li>
-                                        </ul>
-                                    </div>
-                                    <div class="price-link">
-                                        <a href="{{ route('user.fdr.subscribe', encrypt($plan->id)) }}"
-                                            class="site-btn gdt-btn w-100">{{ __('Subscribe') }}</a>
-                                    </div>
+                        <div class="col-xxl-4 col-xl-4">
+                            <div class="price-item">
+                                <div class="price-heading">
+                                    <h3 class="title">{{ $plan->name }}</h3>
+                                </div>
+                                <div class="price-value">
+                                    <h4 class="title">{{ $plan->interest_rate }}</h4>
+                                    <sup class="dollar">%</sup>
+                                    <sub>/{{ $plan->intervel }} {{ __('Days') }}</sub>
+                                </div>
+                                <div class="price-list">
+                                    <ul>
+                                        <li>
+                                            <div class="list-item">
+                                                <span class="icon">
+                                                    <img src="{{ asset('front/theme-2') }}/images/icons/check-black.svg"
+                                                        alt="check">
+                                                </span>
+                                                <span class="title">{{ __('Lock In Period') }} :
+                                                    {{ $plan->locked }} {{ __('Days') }}</span>
+                                            </div>
+                                        </li>
+                                        <li>
+                                            <div class="list-item">
+                                                <span class="icon">
+                                                    <img src="{{ asset('front/theme-2') }}/images/icons/check-black.svg"
+                                                        alt="check">
+                                                </span>
+                                                <span class="title">{{ __('Get Profit Every') }} :
+                                                    {{ $plan->intervel }} {{ __('Days') }}</span>
+                                            </div>
+                                        </li>
+                                        @if($plan->start_date != null)
+                                        <li>
+                                            <div class="list-item">
+                                                <span class="icon">
+                                                    <img src="{{ asset('front/theme-2') }}/images/icons/check-black.svg"
+                                                        alt="check">
+                                                </span>
+                                                <span class="title">{{ __('Start Date') }} :
+                                                    {{ $plan->start_date }}%</span>
+                                            </div>
+                                        </li>
+                                        @endif
+                                        @if($plan->end_date != null)
+                                        <li>
+                                            <div class="list-item">
+                                                <span class="icon">
+                                                    <img src="{{ asset('front/theme-2') }}/images/icons/check-black.svg"
+                                                        alt="check">
+                                                </span>
+                                                <span class="title">{{ __('End Date') }} :
+                                                    {{ $plan->end_date }}%</span>
+                                            </div>
+                                        </li>
+                                        @endif
+                                        @if($plan->maximum_number != null)
+                                        <li>
+                                            <div class="list-item">
+                                                <span class="icon">
+                                                    <img src="{{ asset('front/theme-2') }}/images/icons/check-black.svg"
+                                                        alt="check">
+                                                </span>
+                                                <span class="title">{{ __('Maximum Slots') }} :
+                                                    {{ $plan->maximum_number }}%</span>
+                                            </div>
+                                        </li>
+                                        @endif
+                                        @if($plan->total_number != null)
+                                        <li>
+                                            <div class="list-item">
+                                                <span class="icon">
+                                                    <img src="{{ asset('front/theme-2') }}/images/icons/check-black.svg"
+                                                        alt="check">
+                                                </span>
+                                                <span class="title">{{ __('Allocated Slots') }} :
+                                                    {{ $plan->total_number }}%</span>
+                                            </div>
+                                        </li>
+                                        @endif
+                                        <li>
+                                            <div class="list-item">
+                                                <span class="icon">
+                                                    <img src="{{ asset('front/theme-2') }}/images/icons/check-black.svg"
+                                                        alt="check">
+                                                </span>
+                                                <span class="title">{{ __('Profit Rate') }} :
+                                                    {{ $plan->interest_rate }}%</span>
+                                            </div>
+                                        </li>
+                                        <li>
+                                            <div class="list-item">
+                                                <span class="icon">
+                                                    <img src="{{ asset('front/theme-2') }}/images/icons/check-black.svg"
+                                                        alt="check">
+                                                </span>
+                                                <span class="title">{{ __('Minimum FDR') }} :
+                                                    {{ $currencySymbol . $plan->minimum_amount }}</span>
+                                            </div>
+                                        </li>
+                                        <li>
+                                            <div class="list-item">
+                                                <span class="icon">
+                                                    <img src="{{ asset('front/theme-2') }}/images/icons/check-black.svg"
+                                                        alt="check">
+                                                </span>
+                                                <span class="title">{{ __('Miximum FDR') }} :
+                                                    {{ $currencySymbol . $plan->maximum_amount }}</span>
+                                            </div>
+                                        </li>
+                                        <li>
+                                            <div class="list-item">
+                                                <span class="icon">
+                                                    <img src="{{ asset('front/theme-2') }}/images/icons/check-black.svg"
+                                                        alt="check">
+                                                </span>
+                                                <span class="title">{{ __('Compounding') }} :
+                                                    {{ $plan->is_compounding ? 'Yes' : 'No' }}</span>
+                                            </div>
+                                        </li>
+                                        <li>
+                                            <div class="list-item">
+                                                <span class="icon">
+                                                    <img src="{{ asset('front/theme-2') }}/images/icons/check-black.svg"
+                                                        alt="check">
+                                                </span>
+                                                <span class="title">{{ __('Cancel In') }} :
+                                                    {{ $plan->cancel_type == 'anytime' ? 'Anytime' : $plan->cancel_days . ' Days' }}</span>
+                                            </div>
+                                        </li>
+                                    </ul>
+                                </div>
+                                <div class="price-link">
+                                    <a href="{{ route('user.fdr.subscribe', encrypt($plan->id)) }}"
+                                        class="site-btn gdt-btn w-100">{{ __('Subscribe') }}</a>
                                 </div>
                             </div>
+                        </div>
                         @endforeach
                     </div>
                 </div>
@@ -258,76 +306,76 @@
                     tabindex="0">
                     <div class="row">
                         @foreach ($loan_plans as $plan)
-                            <div class="col-xxl-4 col-xl-4">
-                                <div class="price-item">
-                                    <div class="price-heading">
-                                        <h3 class="title">{{ $plan->name }}</h3>
-                                    </div>
-                                    <div class="price-value">
-                                        <h4 class="title">{{ $plan->per_installment }}</h4>
-                                        <sup class="dollar">%</sup>
-                                        <sub>/{{ $plan->installment_intervel }} {{ __('Days') }}</sub>
-                                    </div>
-                                    <div class="price-list">
-                                        <ul>
-                                            <li>
-                                                <div class="list-item">
-                                                    <span class="icon">
-                                                        <img src="{{ asset('front/theme-2') }}/images/icons/check-black.svg"
-                                                            alt="check">
-                                                    </span>
-                                                    <span class="title">{{ __('Minimum Loan') }} :
-                                                        {{ $currencySymbol . $plan->minimum_amount }}</span>
-                                                </div>
-                                            </li>
-                                            <li>
-                                                <div class="list-item">
-                                                    <span class="icon">
-                                                        <img src="{{ asset('front/theme-2') }}/images/icons/check-black.svg"
-                                                            alt="check">
-                                                    </span>
-                                                    <span class="title">{{ __('Miximum Loan') }} :
-                                                        {{ $currencySymbol . $plan->maximum_amount }}</span>
-                                                </div>
-                                            </li>
-                                            <li>
-                                                <div class="list-item">
-                                                    <span class="icon">
-                                                        <img src="{{ asset('front/theme-2') }}/images/icons/check-black.svg"
-                                                            alt="check">
-                                                    </span>
-                                                    <span class="title">{{ __('Installment Rate') }} :
-                                                        {{ $plan->per_installment }}%</span>
-                                                </div>
-                                            </li>
-                                            <li>
-                                                <div class="list-item">
-                                                    <span class="icon">
-                                                        <img src="{{ asset('front/theme-2') }}/images/icons/check-black.svg"
-                                                            alt="check">
-                                                    </span>
-                                                    <span class="title">{{ __('Installment Slice') }} :
-                                                        {{ $plan->installment_intervel }} {{ __('Days') }}</span>
-                                                </div>
-                                            </li>
-                                            <li>
-                                                <div class="list-item">
-                                                    <span class="icon">
-                                                        <img src="{{ asset('front/theme-2') }}/images/icons/check-black.svg"
-                                                            alt="check">
-                                                    </span>
-                                                    <span class="title">{{ __('Total Installment') }} :
-                                                        {{ $plan->total_installment }}</span>
-                                                </div>
-                                            </li>
-                                        </ul>
-                                    </div>
-                                    <div class="price-link">
-                                        <a href="{{ route('user.loan.application', encrypt($plan->id)) }}"
-                                            class="site-btn gdt-btn w-100">{{ __('Subscribe') }}</a>
-                                    </div>
+                        <div class="col-xxl-4 col-xl-4">
+                            <div class="price-item">
+                                <div class="price-heading">
+                                    <h3 class="title">{{ $plan->name }}</h3>
+                                </div>
+                                <div class="price-value">
+                                    <h4 class="title">{{ $plan->per_installment }}</h4>
+                                    <sup class="dollar">%</sup>
+                                    <sub>/{{ $plan->installment_intervel }} {{ __('Days') }}</sub>
+                                </div>
+                                <div class="price-list">
+                                    <ul>
+                                        <li>
+                                            <div class="list-item">
+                                                <span class="icon">
+                                                    <img src="{{ asset('front/theme-2') }}/images/icons/check-black.svg"
+                                                        alt="check">
+                                                </span>
+                                                <span class="title">{{ __('Minimum Loan') }} :
+                                                    {{ $currencySymbol . $plan->minimum_amount }}</span>
+                                            </div>
+                                        </li>
+                                        <li>
+                                            <div class="list-item">
+                                                <span class="icon">
+                                                    <img src="{{ asset('front/theme-2') }}/images/icons/check-black.svg"
+                                                        alt="check">
+                                                </span>
+                                                <span class="title">{{ __('Miximum Loan') }} :
+                                                    {{ $currencySymbol . $plan->maximum_amount }}</span>
+                                            </div>
+                                        </li>
+                                        <li>
+                                            <div class="list-item">
+                                                <span class="icon">
+                                                    <img src="{{ asset('front/theme-2') }}/images/icons/check-black.svg"
+                                                        alt="check">
+                                                </span>
+                                                <span class="title">{{ __('Installment Rate') }} :
+                                                    {{ $plan->per_installment }}%</span>
+                                            </div>
+                                        </li>
+                                        <li>
+                                            <div class="list-item">
+                                                <span class="icon">
+                                                    <img src="{{ asset('front/theme-2') }}/images/icons/check-black.svg"
+                                                        alt="check">
+                                                </span>
+                                                <span class="title">{{ __('Installment Slice') }} :
+                                                    {{ $plan->installment_intervel }} {{ __('Days') }}</span>
+                                            </div>
+                                        </li>
+                                        <li>
+                                            <div class="list-item">
+                                                <span class="icon">
+                                                    <img src="{{ asset('front/theme-2') }}/images/icons/check-black.svg"
+                                                        alt="check">
+                                                </span>
+                                                <span class="title">{{ __('Total Installment') }} :
+                                                    {{ $plan->total_installment }}</span>
+                                            </div>
+                                        </li>
+                                    </ul>
+                                </div>
+                                <div class="price-link">
+                                    <a href="{{ route('user.loan.application', encrypt($plan->id)) }}"
+                                        class="site-btn gdt-btn w-100">{{ __('Subscribe') }}</a>
                                 </div>
                             </div>
+                        </div>
                         @endforeach
                     </div>
                 </div>

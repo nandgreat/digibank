@@ -6,12 +6,14 @@ use App\Models\Currency;
 use App\Models\GiftCard;
 use App\Models\UserWallet;
 use Illuminate\Support\Str;
-use Carbon\Carbon;
+use App\Enums\TxnStatus;
+use App\Enums\TxnType;
 use Illuminate\Validation\ValidationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use App\Models\GiftCardUsage;
-
+use App\Facades\Txn\Txn;
+use App\Models\User;
 
 class GiftCardService
 {
@@ -38,7 +40,7 @@ class GiftCardService
         }
 
         Log::info("This is the curency Id is passed ");
-        Log::info($currencyId);
+        Log::info($options);
 
         for ($i = 0; $i < $count; $i++) {
             $cards->push(GiftCard::create([
@@ -107,13 +109,29 @@ class GiftCardService
                 throw ValidationException::withMessages(['giftcard' => 'This gift card has already been fully used.']);
             }
 
-            // Credit wallet
-            $wallet = UserWallet::firstOrCreate(
-                ['user_id' => $userId, 'currency_id' => $giftCard->currency_id],
-                ['balance' => 0]
-            );
+            $siteCurrency = setting('site_currency', 'global');
 
-            $wallet->increment('balance', $giftCard->value);
+
+            if ($siteCurrency != $giftCard->currency->code) {
+
+                // Credit wallet
+                $wallet = UserWallet::firstOrCreate(
+                    ['user_id' => $userId, 'currency_id' => $giftCard->currency_id],
+                    ['balance' => 0]
+                );
+
+                $wallet->increment('balance', $giftCard->value);
+            } else {
+
+                $user = User::find($userId);
+                $user->increment('balance', $giftCard->value);
+            }
+
+
+            // if ($siteCurrency == $wallet->currency->code) {
+            // }
+
+            (new Txn)->new($giftCard->value, 0, $giftCard->value, 'Gift Card', 'Giftcard Topup #' . $giftCard->code . '', TxnType::GiftCard, TxnStatus::Success, '', null, $userId, null, 'User');
 
             // Record usage
             GiftCardUsage::create([
@@ -133,7 +151,7 @@ class GiftCardService
             }
 
             return [
-                'wallet'   => $wallet->fresh(),
+                'wallet'   => $siteCurrency != $giftCard->currency->code ? $wallet->fresh() : $user,
                 'giftcard' => $giftCard->fresh(),
             ];
         });

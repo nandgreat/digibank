@@ -98,22 +98,49 @@
                                     {{ $selectFdrPlan->intervel }} {{ __('Days') }}
                                 </div>
                             </div>
+                            @if($selectFdrPlan->start_date != null)
                             <div class="profile-text-data">
                                 <div class="attribute">
                                     {{ __('Start Date:') }}
                                 </div>
                                 <div class="value">
-                                    {{ $selectFdrPlan->start_date }} {{ __('Days') }}
+                                    {{ $selectFdrPlan->start_date }}
                                 </div>
                             </div>
+                            @endif
+
+                            @if($selectFdrPlan->end_date != null)
                             <div class="profile-text-data">
                                 <div class="attribute">
-                                    {{ __('End Date Every:') }}
+                                    {{ __('End Date:') }}
                                 </div>
                                 <div class="value">
-                                    {{ $selectFdrPlan->end_date }} {{ __('Days') }}
+                                    {{ $selectFdrPlan->end_date }}
                                 </div>
                             </div>
+                            @endif
+
+                            @if($selectFdrPlan->maximum_number != null)
+                            <div class="profile-text-data">
+                                <div class="attribute">
+                                    {{ __('Maximum Slots:') }}
+                                </div>
+                                <div class="value">
+                                    {{ $selectFdrPlan->maximum_number }}
+                                </div>
+                            </div>
+                            @endif
+
+                            @if($selectFdrPlan->total_number != null)
+                            <div class="profile-text-data">
+                                <div class="attribute">
+                                    {{ __('Allocated Slots:') }}
+                                </div>
+                                <div class="value">
+                                    {{ $selectFdrPlan->total_number }}
+                                </div>
+                            </div>
+                            @endif
                             <div class="profile-text-data">
                                 <div class="attribute">
                                     {{ __('Profit Rate:') }}

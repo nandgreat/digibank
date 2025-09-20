@@ -10,6 +10,7 @@ use Illuminate\Http\Request;
 use App\Models\GiftCard;
 use DateTime;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Validator;
 use Maatwebsite\Excel\Facades\Excel;
 
 class GiftCardController extends Controller
@@ -89,21 +90,47 @@ class GiftCardController extends Controller
      */
     public function store(Request $request)
     {
-        $request->validate([
+        if ($request->has('expires_at') && $request->expires_at === '') {
+            $request->merge(['expires_at' => null]);
+        }
+
+        $validator = Validator::make($request->all(), [
             'count'          => 'required|integer|min:1',
             'value'          => 'required|numeric|min:1',
             'currency'       => 'required|string|max:10',
             'max_uses'       => 'nullable|integer|min:1',
             'code_length'    => 'nullable|integer|min:4|max:32',
             'character_type' => 'nullable|in:alpha,numeric,alphanumeric',
-            'expires_at'     => 'nullable|date',
+            'expires_at'     => 'required|date',
+        ], [
+            'expires_at.required' => 'The expiration date field is required.',
+            'expires_at.date' => 'Please enter a valid expiration date format.',
         ]);
 
-        $cards = $this->giftCardService->generateGiftCards($request->count, $request->all());
+        if ($validator->fails()) {
+            notify()->error($validator->errors()->first(), 'Error');
+            return redirect()->back()->withErrors($validator)->withInput();
+        }
 
-        return redirect()
-            ->route('admin.giftcard.index')
-            ->with('success', count($cards) . ' gift cards generated successfully!');
+        Log::info($request->all());
+
+        try {
+            $validated = $validator->validated();
+            Log::info('Gift card generation request:', $validated);
+
+            $cards = $this->giftCardService->generateGiftCards($validated['count'], $validated);
+
+            return redirect()
+                ->route('admin.giftcard.index')
+                ->with('success', count($cards) . ' gift cards generated successfully!');
+        } catch (\Exception $e) {
+            Log::error('Gift card generation failed: ' . $e->getMessage());
+            notify()->error('Failed to generate gift cards: ' . $e->getMessage(), 'Error');
+
+            return redirect()
+                ->back()
+                ->withInput();
+        }
     }
 
     /**

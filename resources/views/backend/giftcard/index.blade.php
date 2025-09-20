@@ -98,7 +98,7 @@
                                     @endif
                                 </td>
 
-                                <td>{{ \Carbon\Carbon::parse($card->expires_at)->format('j, M, Y') ?? __('No Expiry') }}</td>
+                                <td>{{ $card->expires_at != null ? \Carbon\Carbon::parse($card->expires_at)->format('j, M, Y') : __('No Expiry') }}</td>
                                 <td>{{ $card->created_at->format('Y-m-d') }}</td>
                                 <td>
                                     <div class="action-btns">

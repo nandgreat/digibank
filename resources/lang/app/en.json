@@ -888,6 +888,8 @@
             "profitInterval": "Get Profit Every",
             "profitRate": "Profit Rate",
             "minFdr": "Minimum FDR",
+            "maximumSlots": "Maximum Slots",
+            "allocatedSlots": "Allocated Slots",
             "maxFdr": "Maximum FDR",
             "compounding": "Compounding",
             "cancelIn": "Cancel In",

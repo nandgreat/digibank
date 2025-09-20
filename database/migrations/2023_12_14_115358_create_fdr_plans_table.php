@@ -24,8 +24,8 @@ return new class extends Migration
             $table->decimal('maximum_amount', 16, 2);
             $table->integer('maximum_number');
             $table->integer('total_number')->default(0);
-            $table->date('start_date');
-            $table->date('end_date');
+            $table->date('start_date')->nullable();
+            $table->date('end_date')->nullable();
             $table->boolean('is_add_fund_fdr')->default(false);
             $table->boolean('is_deduct_fund_fdr')->default(false);
             $table->boolean('can_cancel')->default(false);

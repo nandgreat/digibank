@@ -111,18 +111,6 @@
                                     </div>
                                 </div>
 
-                                <div class="col-xl-6">
-                                    <div class="site-input-groups">
-                                        <label class="box-input-label" for="">
-                                            {{ __('Max. Number of FDRs') }}
-                                            <span class="text-danger">*</span>
-                                        </label>
-                                        <div class="input-group joint-input">
-                                            <input type="number" name="maximum_number" value="{{ $plan->maximum_number }}"
-                                                class="form-control" required />
-                                        </div>
-                                    </div>
-                                </div>
 
                                 <div class="col-xl-6">
                                     <div class="site-input-groups">

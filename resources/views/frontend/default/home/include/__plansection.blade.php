@@ -129,8 +129,10 @@ $active_tab = 'loan';
                                 <ul>
                                     <li><span><i class="fa-regular fa-check"></i></span>{{ __('Lock In Period') }} : {{ $plan->locked }} {{ __('Days') }}</li>
                                     <li><span><i class="fa-regular fa-check"></i></span>{{ __('Get Profit Every') }} : {{ $plan->intervel }} {{ __('Days') }}</li>
-                                    <li><span><i class="fa-regular fa-check"></i></span>{{ __('Start Date') }} : {{ $plan->start_date }} {{ __('Days') }}</li>
-                                    <li><span><i class="fa-regular fa-check"></i></span>{{ __('End Date') }} : {{ $plan->end_date }} {{ __('Days') }}</li>
+                                    @if($plan->start_date != null)<li><span><i class="fa-regular fa-check"></i></span>{{ __('Start Date') }} : {{ $plan->start_date }} {{ __('Days') }}</li>@endif
+                                    @if($plan->start_date != null)<li><span><i class="fa-regular fa-check"></i></span>{{ __('End Date') }} : {{ $plan->end_date }} {{ __('Days') }}</li>@endif
+                                    @if($plan->maximum_number != null)<li><span><i class="fa-regular fa-check"></i></span>{{ __('Maximum Slots') }} : {{ $plan->maximum_number }} {{ __('Slots') }}</li>@endif
+                                    @if($plan->total_number != null)<li><span><i class="fa-regular fa-check"></i></span>{{ __('Allocated Slots') }} : {{ $plan->total_number }} {{ __('Slots') }}</li>@endif
                                     <li><span><i class="fa-regular fa-check"></i></span>{{ __('Profit Rate') }} : {{ $plan->interest_rate }}%</li>
                                     <li><span><i class="fa-regular fa-check"></i></span>{{ __('Minimum FDR') }} : {{ $currencySymbol.$plan->minimum_amount }}</li>
                                     <li><span><i class="fa-regular fa-check"></i></span>{{ __('Miximum FDR') }} : {{ $currencySymbol.$plan->maximum_amount }}</li>
