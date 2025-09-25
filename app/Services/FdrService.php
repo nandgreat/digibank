@@ -78,8 +78,7 @@ class FdrService
         $fdr->status = FdrStatus::NotStarted->value;
         $fdr->save();
 
-
-        if ($plan->total_number == $plan->maximum_number && $plan->autostart_on_slots_completed) {
+        if (($plan->total_number == $plan->maximum_number && $plan->autostart_on_slots_completed) || $plan->enable_start_date == true) {
             $this->startFdr($plan, $user, $fdr);
         }
     }
@@ -160,8 +159,8 @@ class FdrService
         }
 
         // Check decrement ability
-        if (! $fdr->plan->is_deduct_fund_fdr) {
-            throw ValidationException::withMessages(['error' => __('You can\'t decrease amount for this plan.')]);
+        if (! $fdr->plan->is_add_fund_fdr) {
+            throw ValidationException::withMessages(['error' => __('You can\'t increase amount for this plan.')]);
         }
 
         // Check fdr

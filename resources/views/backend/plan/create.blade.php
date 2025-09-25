@@ -168,8 +168,22 @@
                                     </div>
                                 </div>
 
-
                                 <div class="col-xl-6">
+                                    <div class="site-input-groups">
+                                        <label class="box-input-label" for="">{{ __('Enable Start Date: ') }}</label>
+                                        <div class="switch-field same-type">
+                                            <input type="radio" id="radio-enable-start-date" name="enable_start_date"
+                                                value="1" />
+                                            <label for="radio-enable-start-date">{{ __('Yes') }}</label>
+                                            <input type="radio" id="radio-enable-start-date1" name="enable_start_date"
+                                                checked value="0" />
+                                            <label for="radio-enable-start-date1">{{ __('No') }}</label>
+                                        </div>
+                                    </div>
+                                </div>
+
+
+                                <div class="col-xl-6" id="start-date-div">
 
                                     <div class="site-input-groups">
                                         <label class="box-input-label" for="">
@@ -181,7 +195,7 @@
 
                                 </div>
 
-                                <div class="col-xl-6">
+                                <div class="col-xl-6" id="end-date-div">
 
                                     <div class="site-input-groups">
                                         <label class="box-input-label" for="">
@@ -576,14 +590,14 @@
                                     </div>
                                 </div>
 
-                                <div class="col-xl-6">
+                                <div class="col-xl-6" id="autostart-div">
                                     <div class="site-input-groups">
                                         <label class="box-input-label" for="">{{ __('Autostart On Slots Completed:') }}</label>
                                         <div class="switch-field same-type">
-                                            <input type="radio" id="radio-autostart-yes" name="autostart_on_slots_completed" checked=""
+                                            <input type="radio" id="radio-autostart-yes" name="autostart_on_slots_completed"
                                                 value="1" />
                                             <label for="radio-autostart-yes">{{ __('Yes') }}</label>
-                                            <input type="radio" id="radio-auto-start-no" name="autostart_on_slots_completed" value="0" />
+                                            <input type="radio" id="radio-auto-start-no" name="autostart_on_slots_completed" checked value="0" />
                                             <label for="radio-auto-start-no">{{ __('No') }}</label>
                                         </div>
                                     </div>
@@ -707,6 +721,21 @@
             }
         }
 
+        function toggleStartdateVisibility() {
+            var canCancel = $('input[name="enable_start_date"]:checked').val();
+
+            // Check the value and show/hide elements accordingly
+            if (canCancel == 1) {
+                $('#start-date-div').show();
+                $('#end-date-div').show();
+                $('#autostart-div').show();
+            } else {
+                $('#start-date-div').hide();
+                $('#end-date-div').hide();
+                $('#autostart-div').hide();
+            }
+        }
+
         function toggleTimeVisibility() {
             var cancel_type = $('input[name="cancel_type"]:checked').val();
 
@@ -788,6 +817,7 @@
 
         // Initial toggle on page load
         toggleElementsVisibility();
+        toggleStartdateVisibility();
         toggleTimeVisibility();
         deductFund();
         toggleBadgeVisibility();
@@ -804,6 +834,10 @@
 
         $('input[name="can_cancel"]').on('change', function() {
             toggleElementsVisibility();
+        });
+
+        $('input[name="enable_start_date"]').on('change', function() {
+            toggleStartdateVisibility();
         });
 
         $('input[name="start_date"]').on('input', calculateEndDate);

@@ -171,8 +171,22 @@
                                     </div>
                                 </div>
 
-
                                 <div class="col-xl-6">
+                                    <div class="site-input-groups">
+                                        <label class="box-input-label" for="">{{ __('Enable Start Date: ') }}</label>
+                                        <div class="switch-field same-type">
+                                            <input type="radio" id="radio-enable-start-date" name="enable_start_date"
+                                                value="1" @checked($plan->enable_start_date) />
+                                            <label for="radio-enable-start-date">{{ __('Yes') }}</label>
+                                            <input type="radio" id="radio-enable-start-date1" name="enable_start_date"
+                                                checked="" value="0" @checked(!$plan->enable_start_date) />
+                                            <label for="radio-enable-start-date1">{{ __('No') }}</label>
+                                        </div>
+                                    </div>
+                                </div>
+
+
+                                <div class="col-xl-6" id="start-date-div">
 
                                     <div class="site-input-groups">
                                         <label class="box-input-label" for="">
@@ -184,7 +198,7 @@
 
                                 </div>
 
-                                <div class="col-xl-6">
+                                <div class="col-xl-6" id="end-date-div">
 
                                     <div class="site-input-groups">
                                         <label class="box-input-label" for="">
@@ -636,6 +650,19 @@
             }
         }
 
+        function toggleStartdateVisibility() {
+            var canCancel = $('input[name="enable_start_date"]:checked').val();
+
+            // Check the value and show/hide elements accordingly
+            if (canCancel == 1) {
+                $('#start-date-div').show();
+                $('#end-date-div').show();
+            } else {
+                $('#start-date-div').hide();
+                $('#end-date-div').hide();
+            }
+        }
+
         function toggleTimeVisibility() {
             var cancel_type = $('input[name="cancel_type"]:checked').val();
             if (cancel_type === 'fixed') {
@@ -792,6 +819,10 @@
 
         $('input[name="cancel_type"]').on('change', function() {
             toggleTimeVisibility();
+        });
+
+        $('input[name="enable_start_date"]').on('change', function() {
+            toggleStartdateVisibility();
         });
 
         $('input[name="increment_charge_type"]').on('change', function() {

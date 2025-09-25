@@ -42,8 +42,12 @@ class FdrPlanController extends Controller
             'maximum_amount' => 'required',
             'maximum_number' => 'required',
             'interest_rate' => 'required',
-            'start_date'      => 'required|date|after_or_equal:today',
-            'end_date'        => 'required|date|after:start_date',
+            'enable_start_date' => 'required|boolean',
+
+            // require these only if enable_start_date is true
+            'start_date' => 'required_if:enable_start_date,1|after_or_equal:today',
+            'end_date'   => 'required_if:enable_start_date,1|after:start_date',
+
             'intervel' => 'required',
             'period' => 'required',
             'is_add_fund_fdr' => 'required',
@@ -53,6 +57,7 @@ class FdrPlanController extends Controller
             'max_increment' => 'required_if:is_add_fund_fdr,1',
             'is_deduct_fund_fdr' => 'required',
             'decrement_type' => 'required',
+            'autostart_on_slots_completed' => 'required',
             'decrement_times' => 'required_if:decrement_type,fixed',
             'min_decrement' => 'required_if:is_deduct_fund_fdr,1',
             'max_decrement' => 'required_if:is_deduct_fund_fdr,1',
@@ -61,14 +66,18 @@ class FdrPlanController extends Controller
             'minimum_amount.required' => 'Please provide the minimum amount.',
             'minimum_number.required' => 'Please provide the maximum number of FDRs for this plan.',
             'maximum_amount.required' => 'Please provide the maximum amount.',
-            'start_date.required' => 'Please provide the start date',
+
+            // custom messages for conditional rules
+            'start_date.required_if' => 'Please provide the start date when start date is enabled.',
             'start_date.after_or_equal' => 'The start date must be today or a future date.',
-            'end_date.after_or_equal' => 'The end date must be the same as or after the start date.',
-            'end_date.required' => 'Please provide the end date',
+            'end_date.required_if' => 'Please provide the end date when start date is enabled.',
+            'end_date.after' => 'The end date must be after the start date.',
             'interest_rate.required' => 'The interest rate is required.',
             'intervel.required' => 'Please specify the interval.',
             'period.required' => 'The period field is required.',
             'is_add_fund_fdr.required' => 'Please specify if add fund to FDR is required.',
+            'enable_start_date.required' => 'Please specify if enable start date is required.',
+            'autostart_on_slots_completed.required' => 'Please specify Autostart option.',
             'increment_type.required' => 'The increment type is required.',
             'increment_times.required_if' => 'Increment times is required when the increment type is fixed.',
             'min_increment.required_if' => 'The minimum increment is required when add fund FDR is enabled.',
@@ -79,6 +88,13 @@ class FdrPlanController extends Controller
             'min_decrement.required_if' => 'The minimum increment is required when deduct fund FDR is enabled.',
             'max_decrement.required_if' => 'The maximum increment is required when deduct fund FDR is enabled.',
         ]);
+
+        $input = $request->all();
+
+
+        Log::info("LLLLLLLLLLLLLLLLLLLLLLLL");
+        Log::info($input);
+
 
         if ($validator->fails()) {
             notify()->error($validator->errors()->first(), 'Error');
@@ -107,8 +123,8 @@ class FdrPlanController extends Controller
             'cancel_type' => $input['cancel_type'],
             'cancel_days' => $input['cancel_days'],
             'cancel_fee' => $request->float('cancel_fee'),
-            'start_date' => $input['start_date'],
-            'end_date' => $input['end_date'],
+            'start_date' => empty($input['start_date']) ? null : $input['start_date'],
+            'end_date' => empty($input['end_date']) ? null : $input['end_date'],
             'cancel_fee_type' => $input['cancel_fee_type'],
             'is_add_fund_fdr' => $input['is_add_fund_fdr'],
             'increment_fee' => $request->float('increment_fee'),
@@ -152,8 +168,12 @@ class FdrPlanController extends Controller
             'maximum_amount' => 'required',
             'maximum_number' => 'required',
             'interest_rate' => 'required',
-            'start_date'      => 'required|date|after_or_equal:today',
-            'end_date'        => 'required|date|after:start_date',
+            'enable_start_date' => 'required|boolean',
+
+            // require these only if enable_start_date is true
+            'start_date' => 'required_if:enable_start_date,1|date|after_or_equal:today',
+            'end_date'   => 'required_if:enable_start_date,1|date|after:start_date',
+
             'intervel' => 'required',
             'period' => 'required',
             'is_add_fund_fdr' => 'required',
@@ -172,14 +192,18 @@ class FdrPlanController extends Controller
             'minimum_amount.required' => 'Please provide the minimum amount.',
             'minimum_number.required' => 'Please provide the maximum number of FDRs for this plan.',
             'maximum_amount.required' => 'Please provide the maximum amount.',
-            'start_date.required' => 'Please provide the start date',
+
+            // custom messages for conditional rules
+            'start_date.required_if' => 'Please provide the start date when start date is enabled.',
             'start_date.after_or_equal' => 'The start date must be today or a future date.',
-            'end_date.after_or_equal' => 'The end date must be the same as or after the start date.',
-            'end_date.required' => 'Please provide the end date',
+            'end_date.required_if' => 'Please provide the end date when start date is enabled.',
+            'end_date.after' => 'The end date must be after the start date.',
+
             'interest_rate.required' => 'The interest rate is required.',
             'intervel.required' => 'Please specify the interval.',
             'period.required' => 'The period field is required.',
             'is_add_fund_fdr.required' => 'Please specify if add fund to FDR is required.',
+            'enable_start_date.required' => 'Please specify if enable start date is required.',
             'autostart_on_slots_completed.required' => 'Please specify Autostart option.',
             'increment_type.required' => 'The increment type is required.',
             'increment_times.required_if' => 'Increment times is required when the increment type is fixed.',
@@ -191,6 +215,7 @@ class FdrPlanController extends Controller
             'min_decrement.required_if' => 'The minimum increment is required when deduct fund FDR is enabled.',
             'max_decrement.required_if' => 'The maximum increment is required when deduct fund FDR is enabled.',
         ]);
+
 
 
         if ($validator->fails()) {
@@ -223,6 +248,7 @@ class FdrPlanController extends Controller
             'end_date' => $input['end_date'],
             'cancel_fee_type' => $input['cancel_fee_type'],
             'is_add_fund_fdr' => $input['is_add_fund_fdr'],
+            'enable_start_date' => $input['enable_start_date'],
             'increment_fee' => $request->float('increment_fee'),
             'increment_type' => $input['increment_type'],
             'increment_times' => $request->integer('increment_times'),
