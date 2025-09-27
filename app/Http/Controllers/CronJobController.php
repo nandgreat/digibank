@@ -22,6 +22,7 @@ use Carbon\Carbon;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use Remotelywork\Installer\Repository\App;
 use Txn;
 
@@ -455,20 +456,22 @@ class CronJobController extends Controller
 
     public function startFdrPlan()
     {
-
         try {
 
             DB::beginTransaction();
 
             $this->startCron();
 
-            $fdrPlans = FdrPlan::where('status', FdrStatus::NotStarted->value)->get();
+            $fdrPlans = FdrPlan::where('status', FdrStatus::NotStarted->value)->where('start_date', '<=', Carbon::today())->get();
 
             if ($fdrPlans) {
                 $fdrService = new FdrService();
 
                 foreach ($fdrPlans as $fdrPlan) {
                     $fdrService->startFdr($fdrPlan);
+
+                    $fdrPlan->status = FdrStatus::Running->value;
+                    $fdrPlan->save();
                 }
             }
 
@@ -495,19 +498,28 @@ class CronJobController extends Controller
             FDRTransaction::with('fdr')
                 ->where('given_date', '<=', $today)
                 ->whereRelation('fdr', 'status', 'running')
-                ->whereNull('paid_amount')
+                ->where('paid_amount', 0.0)
                 ->chunk(500, function ($fdrTransaction) {
                     foreach ($fdrTransaction as $installment) {
                         $fdr = $installment->fdr;
                         $plan = $fdr->plan;
                         $user = $fdr->user;
 
+                        Log::info("Running FDR transaction with id $installment->id");
+
 
                         $perInstallment = $installment->given_amount;
 
-                        $user->balance += $perInstallment;
+                        $user->increment('balance', $perInstallment);
                         $user->save();
 
+                        Log::info("Paid $perInstallment to $user->first_name for FDR Transaction $installment->id");
+
+
+                        if (!$plan) {
+                            Log::info("FDR with id $installment->id does not have a plan");
+                            continue;
+                        }
                         // Check for compounding
                         if ($plan->is_compounding) {
                             // Add the installment to the FDR's amount
@@ -515,23 +527,26 @@ class CronJobController extends Controller
                             $fdr->save();
                         }
 
-                        $user->balance += $perInstallment;
-                        $user->save();
-
                         $installment->paid_amount = $perInstallment;
                         $installment->save();
+                        Log::info("Updated paid amount for FDR transaction with $perInstallment");
+
 
                         Txn::new($perInstallment, 0, $perInstallment, 'System', 'FDR Installemnt', TxnType::FdrInstallment, TxnStatus::Success, '', null, $fdr->user_id, null, 'User');
 
                         $totalInstallments = count($fdr->transactions);
-                        $givenInstallments = FDRTransaction::where('fdr_id', $fdr->id)->whereNotNull('paid_amount')->count();
+                        $givenInstallments = FDRTransaction::where('fdr_id', $fdr->id)->where('paid_amount', '<>', 0)->count();
 
                         $status = $totalInstallments == $givenInstallments ? FdrStatus::Completed : FdrStatus::Running;
+
+                        Log::info("FDR status: ");
+                        Log::info($status->value);
 
                         $fdr->status = $status;
                         $fdr->save();
 
-                        $trx = \App\Models\FDRTransaction::where('fdr_id', $fdr->id)->where('paid_amount', null)->first();
+                        $trx = \App\Models\FDRTransaction::where('fdr_id', $fdr->id)->where('paid_amount', 0)->first();
+
 
                         $shortcodes = [
                             '[[site_title]]' => setting('site_title', 'global'),
@@ -546,12 +561,18 @@ class CronJobController extends Controller
                             '[[total_installment]]' => $totalInstallments,
                             '[[amount]]' => $fdr->amount . ' ' . setting('site_currency', 'global'),
                             '[[installment_interval]]' => $fdr->plan->intervel,
-                            '[[next_installment_date]]' => $trx->given_date->format('d M Y'),
+                            '[[next_installment_date]]' => $trx ? $trx->given_date->format('d M Y') : "All done",
                         ];
+
 
                         $this->smsNotify('fdr_installment', $shortcodes, $fdr->user->phone);
                         $this->mailNotify($fdr->user->email, 'fdr_installment', $shortcodes);
                         $this->pushNotify('fdr_installment', $shortcodes, route('user.fdr.details', $fdr->id), $fdr->user_id);
+
+                        if ($fdr->status == FdrStatus::Completed) {
+                            $user->increment('balance', $fdr->amount);
+                            $user->save();
+                        }
 
                         if ($fdr->status == FdrStatus::Completed && $fdr->plan->add_maturity_platform_fee) {
                             $user->decrement('balance', $fdr->plan->maturity_platform_fee);
@@ -564,6 +585,8 @@ class CronJobController extends Controller
                         }
                     }
                 });
+
+            Log::info("Just before committing");
 
             DB::commit();
 

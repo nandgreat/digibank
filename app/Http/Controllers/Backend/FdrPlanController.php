@@ -42,7 +42,7 @@ class FdrPlanController extends Controller
             'maximum_amount' => 'required',
             'maximum_number' => 'required',
             'interest_rate' => 'required',
-            'enable_start_date' => 'required|boolean',
+            'enable_start_date' => 'required',
 
             // require these only if enable_start_date is true
             'start_date' => 'required_if:enable_start_date,1|after_or_equal:today',

@@ -72,7 +72,7 @@
                                 @php
                                 $trx = \App\Models\FDRTransaction::where('fdr_id', $fdr->id)->where('paid_amount', '0')->first();
                                 @endphp
-                                {{ $trx->given_date->format('d M Y') }}
+                                {{ $trx ? $trx->given_date->format('d M Y') : 'Completed' }}
                             </div>
                         </div>
                         <div class="profile-text-data">

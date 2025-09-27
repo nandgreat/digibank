@@ -657,9 +657,13 @@
             if (canCancel == 1) {
                 $('#start-date-div').show();
                 $('#end-date-div').show();
+                $('#autostart-div').show();
+
             } else {
                 $('#start-date-div').hide();
                 $('#end-date-div').hide();
+                $('#autostart-div').hide();
+
             }
         }
 
@@ -807,6 +811,7 @@
         }
         deductFund();
         toggleBadgeVisibility();
+        toggleStartdateVisibility();
         toggleIncreaseTypeVisibility();
         toggleIsFundAddVisibility();
         toggleIsFundDeductVisibility();

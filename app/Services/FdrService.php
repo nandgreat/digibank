@@ -75,77 +75,94 @@ class FdrService
 
         $trx = \App\Models\FDRTransaction::where('fdr_id', $fdr->id)->where('paid_amount', null)->first();
 
-        $fdr->status = FdrStatus::NotStarted->value;
+        $fdr->status = FdrStatus::NotStarted;
         $fdr->save();
 
-        if (($plan->total_number == $plan->maximum_number && $plan->autostart_on_slots_completed) || $plan->enable_start_date == true) {
-            $this->startFdr($plan, $user, $fdr);
+        if ($plan->enable_start_date == false) {
+            $this->startFdr($plan, $fdr, $user);
+        } else if ($plan->total_number == $plan->maximum_number && $plan->autostart_on_slots_completed) {
+            $this->startFdr($plan);
         }
     }
 
 
-    public function startFdr($plan)
+    public function startFdr($plan, $fdr = null, $user = null)
     {
 
-        $fdrs = Fdr::where('fdr_plan_id', $plan->id)->get();
+        if ($user && $fdr) {
+            Log::info("Starting for a single user");
 
-        foreach ($fdrs as $fdr) {
+            $this->startFdrLogic($plan, $fdr, $user);
+        } else {
 
-            $user = $fdr->user;
+            $fdrs = Fdr::where('fdr_plan_id', $plan->id)->get();
 
-            $total_installment = (int) $plan->locked / (int) $plan->intervel;
+            foreach ($fdrs as $fdr) {
 
-            $interest = ($fdr->amount / 100) * $plan->interest_rate;
+                $user = $fdr->user;
 
-            $fdrTransactions = [];
-
-            for ($i = 1; $i <= (int) $total_installment; $i++) {
-
-                if ($plan->is_compounding) {
-                    $fdr->amount += $interest;
-                }
-
-                $fdrTransactions[] = [
-                    'fdr_id' => $fdr->id,
-                    'given_date' => now()->addDays($plan->intervel * $i),
-                    'given_amount' => $interest,
-                ];
+                $this->startFdrLogic($plan, $fdr, $user);
             }
-
-            FDRTransaction::insert($fdrTransactions);
-
-            if (setting('fdr_level')) {
-                $level = LevelReferral::where('type', 'fdr')->max('the_order') + 1;
-                creditReferralBonus($user, 'fdr', $fdr->amount, $level);
-            }
-
-            $currency = setting('site_currency', 'global');
-
-            $trx = \App\Models\FDRTransaction::where('fdr_id', $fdr->id)->where('paid_amount', null)->first();
-
-            $fdr->status = FdrStatus::Running->value;
-            $fdr->save();
-
-            $shortcodes = [
-                '[[site_title]]' => setting('site_title', 'global'),
-                '[[site_url]]' => route('home'),
-                '[[plan_name]]' => $fdr->plan->name,
-                '[[user_name]]' => $user->full_name,
-                '[[full_name]]' => $user->full_name,
-                '[[fdr_id]]' => $fdr->fdr_id,
-                '[[per_installment]]' => '',
-                '[[interest_rate]]' => $fdr->plan->interest_rate,
-                '[[given_installment]]' => 0,
-                '[[total_installment]]' => count($fdr->transactions),
-                '[[amount]]' => $fdr->amount . ' ' . $currency,
-                '[[installment_interval]]' => $fdr->plan->intervel,
-                '[[next_installment_date]]' => $trx?->given_date->format('d M Y'),
-            ];
-
-            $this->smsNotify('fdr_opened', $shortcodes, $fdr->user->phone);
-            $this->mailNotify($fdr->user->email, 'fdr_opened', $shortcodes);
-            $this->pushNotify('fdr_opened', $shortcodes, route('admin.fdr.details', $fdr->id), $fdr->user_id, 'Admin');
         }
+    }
+
+    public function startFdrLogic($plan, $fdr, $user)
+    {
+
+        $user = $fdr->user;
+
+        $total_installment = (int) $plan->locked / (int) $plan->intervel;
+
+        $interest = ($fdr->amount / 100) * $plan->interest_rate;
+
+        $fdrTransactions = [];
+
+        for ($i = 1; $i <= (int) $total_installment; $i++) {
+
+            if ($plan->is_compounding) {
+                $fdr->amount += $interest;
+            }
+
+            $fdrTransactions[] = [
+                'fdr_id' => $fdr->id,
+                'given_date' => now()->addDays($plan->intervel * $i),
+                'given_amount' => $interest,
+            ];
+        }
+
+        FDRTransaction::insert($fdrTransactions);
+
+        if (setting('fdr_level')) {
+            $level = LevelReferral::where('type', 'fdr')->max('the_order') + 1;
+            creditReferralBonus($user, 'fdr', $fdr->amount, $level);
+        }
+
+        $currency = setting('site_currency', 'global');
+
+        $trx = \App\Models\FDRTransaction::where('fdr_id', $fdr->id)->where('paid_amount', null)->first();
+
+        $fdr->status = FdrStatus::Running->value;
+        $fdr->save();
+
+        $shortcodes = [
+            '[[site_title]]' => setting('site_title', 'global'),
+            '[[site_url]]' => route('home'),
+            '[[plan_name]]' => $fdr->plan->name,
+            '[[user_name]]' => $user->full_name,
+            '[[full_name]]' => $user->full_name,
+            '[[fdr_id]]' => $fdr->fdr_id,
+            '[[per_installment]]' => '',
+            '[[interest_rate]]' => $fdr->plan->interest_rate,
+            '[[given_installment]]' => 0,
+            '[[total_installment]]' => count($fdr->transactions),
+            '[[amount]]' => $fdr->amount . ' ' . $currency,
+            '[[installment_interval]]' => $fdr->plan->intervel,
+            '[[next_installment_date]]' => $trx?->given_date->format('d M Y'),
+        ];
+
+        $this->smsNotify('fdr_opened', $shortcodes, $fdr->user->phone);
+        $this->mailNotify($fdr->user->email, 'fdr_opened', $shortcodes);
+        $this->pushNotify('fdr_opened', $shortcodes, route('admin.fdr.details', $fdr->id), $fdr->user_id, 'Admin');
     }
 
     public function valdiateIncrement(Request $request, Fdr $fdr)
