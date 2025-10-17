@@ -127,6 +127,9 @@
             </div>
         </div>
     </div>
+
+    <!-- Modal for Edit Level -->
+    @include('backend.giftcard.include.__delete_giftcard')
 </div>
 @endsection
 
@@ -140,11 +143,14 @@
             var id = $(this).data('id');
             var code = $(this).data('code');
 
-            $('#data-name').html(code);
-            var url = '';
+            console.log(code, "giftcard code");
+
+
+            // $('#data-name').html(code);
+            var url = '{{ route("admin.giftcard.delete", ":id") }}';
             url = url.replace(':id', id);
             $('#deleteForm').attr('action', url);
-            $('#delete').modal('toggle')
+            $('#deleteGiftcard').modal('toggle')
         });
 
     })(jQuery);

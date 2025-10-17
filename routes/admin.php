@@ -48,6 +48,7 @@ use App\Http\Controllers\Backend\UserNavigationController;
 use App\Http\Controllers\Backend\WireTransferController;
 use App\Http\Controllers\Backend\WithdrawController;
 use App\Http\Controllers\Backend\GiftCardController;
+use App\Http\Controllers\Backend\UserReferralController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -66,6 +67,7 @@ Route::group(['prefix' => 'giftcard', 'as' => 'giftcard.', 'controller' => GiftC
     Route::get('/', 'index')->name('index');
     Route::get('add-new', 'create')->name('new');
     Route::post('store', 'store')->name('store');
+    Route::post('delete/{id}', 'destroy')->name('delete');
     Route::get('show/{id}', 'show')->name('show');
 });
 
@@ -284,6 +286,15 @@ Route::group(['prefix' => 'withdraw', 'as' => 'withdraw.', 'controller' => Withd
     Route::post('action-now', 'actionNow')->name('action.now');
 });
 Route::group(['prefix' => 'referral', 'as' => 'referral.', 'controller' => ReferralController::class], function () {
+    Route::get('settings', 'settings')->name('settings');
+    Route::get('index', 'index')->name('index');
+    Route::post('store', 'store')->name('store');
+    Route::post('update/{id}', 'update')->name('update');
+    Route::post('delete/{id}', 'destroy')->name('delete');
+    Route::post('level-status', 'statusUpdate')->name('status');
+});
+
+Route::group(['prefix' => 'user-referral', 'as' => 'userreferral.', 'controller' => UserReferralController::class], function () {
     Route::get('settings', 'settings')->name('settings');
     Route::get('index', 'index')->name('index');
     Route::post('store', 'store')->name('store');

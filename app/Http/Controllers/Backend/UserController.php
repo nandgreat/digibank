@@ -12,6 +12,7 @@ use App\Models\Dps;
 use App\Models\Fdr;
 use App\Models\Kyc;
 use App\Models\LevelReferral;
+use App\Models\UserLevelReferral;
 use App\Models\Loan;
 use App\Models\Ticket;
 use App\Models\Transaction;
@@ -212,6 +213,7 @@ class UserController extends Controller
         $wallets = [];
         $cards = null;
         $user_wallets = [];
+        $user_level = null;
         $tickets = null;
 
         if (request('tab') == 'paybacks') {
@@ -325,6 +327,9 @@ class UserController extends Controller
                 })
                 ->paginate()
                 ->withQueryString();
+        } elseif (request('tab') == 'referral-settings') {
+            $userReferral = new UserReferralController();
+            $user_level = $userReferral->getReferralSettingFunction($id);
         } elseif (request('tab') == 'card') {
             $cards = Card::currentUser($id)->with('cardHolder')->latest()->get();
         }
@@ -363,6 +368,7 @@ class UserController extends Controller
             'loans' => $loans,
             'wallets' => $wallets,
             'user_wallets' => $user_wallets,
+            'user_level' => $user_level,
             'cards' => $cards,
         ]);
     }

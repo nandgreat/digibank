@@ -39,7 +39,7 @@ class DpsService
 
         // If user balance is low then get error
         if ($user->balance <= $amount) {
-            $message = __('Insufficient Balance. Your balance must be upper than '.$currency.$amount);
+            $message = __('Insufficient Balance. Your balance must be upper than ' . $currency . $amount);
 
             throw ValidationException::withMessages(['error' => $message]);
         }
@@ -82,12 +82,12 @@ class DpsService
         // Balance deducted from user
         $user->decrement('balance', $amount);
 
-        (new Txn)->new($amount, 0, $amount, 'System', 'DPS Plan Subscribed #'.$dps->dps_id.'', TxnType::DpsInstallment, TxnStatus::Success, '', null, $user->id, null, 'User');
+        (new Txn)->new($amount, 0, $amount, 'System', 'DPS Plan Subscribed #' . $dps->dps_id . '', TxnType::DpsInstallment, TxnStatus::Success, '', null, $user->id, null, 'User');
 
         // Level referral
         if (setting('dps_level')) {
-            $level = LevelReferral::where('type', 'dps')->max('the_order') + 1;
-            creditReferralBonus($user, 'dps', $transaction->paid_amount, $level);
+            // $level = LevelReferral::where('type', 'dps')->max('the_order') + 1;
+            creditReferralBonus($user, 'dps', $transaction->paid_amount);
         }
 
         $dps->given_installment = 1;
@@ -127,7 +127,7 @@ class DpsService
         $dps->status = DpsStatus::Closed;
         $dps->save();
 
-        (new Txn)->new($cancel_fee, 0, $cancel_fee, 'System', 'DPS Cancelled #'.$dps->dps_id.'', TxnType::DpsCancelled, TxnStatus::Success, '', null, $dps->user_id, null, 'User');
+        (new Txn)->new($cancel_fee, 0, $cancel_fee, 'System', 'DPS Cancelled #' . $dps->dps_id . '', TxnType::DpsCancelled, TxnStatus::Success, '', null, $dps->user_id, null, 'User');
 
         // Shortcodes for notification
         $shortcodes = [
@@ -193,7 +193,7 @@ class DpsService
         // Increase amount deducted from user balance
         $dps->user->decrement('balance', $total_amount);
 
-        (new Txn)->new($request->integer('increase_amount'), $plan->increment_charge_type ? $plan->increment_fee : 0, $total_amount, 'System', 'DPS Increased #'.$dps->dps_id.'', TxnType::DpsIncrease, TxnStatus::Success, '', null, $dps->user_id, null, 'User');
+        (new Txn)->new($request->integer('increase_amount'), $plan->increment_charge_type ? $plan->increment_fee : 0, $total_amount, 'System', 'DPS Increased #' . $dps->dps_id . '', TxnType::DpsIncrease, TxnStatus::Success, '', null, $dps->user_id, null, 'User');
 
         // Increase Amount
         $dps->per_installment += $request->integer('increase_amount');
@@ -226,10 +226,10 @@ class DpsService
 
         $min_increase_amount = $plan->min_increment_amount;
         $max_increment_amount = $plan->max_increment_amount;
-        $message = __('You can increase minimum amount is :minimum_amount and maximum is :maximum_amount', ['minimum_amount' => $currency.$min_increase_amount, 'maximum_amount' => $currency.$max_increment_amount]);
+        $message = __('You can increase minimum amount is :minimum_amount and maximum is :maximum_amount', ['minimum_amount' => $currency . $min_increase_amount, 'maximum_amount' => $currency . $max_increment_amount]);
 
         $validator = Validator::make($request->all(), [
-            'increase_amount' => ['required', 'integer', 'min:'.$min_increase_amount, 'max:'.$max_increment_amount],
+            'increase_amount' => ['required', 'integer', 'min:' . $min_increase_amount, 'max:' . $max_increment_amount],
         ], [
             'increase_amount.min' => $message,
             'increase_amount.max' => $message,
@@ -266,10 +266,10 @@ class DpsService
 
         $min_decrement_amount = $plan->min_decrement_amount;
         $max_decrement_amount = $plan->max_decrement_amount;
-        $message = __('You can decrease minimum amount is :minimum_amount and maximum is :maximum_amount', ['minimum_amount' => $currency.$min_decrement_amount, 'maximum_amount' => $currency.$max_decrement_amount]);
+        $message = __('You can decrease minimum amount is :minimum_amount and maximum is :maximum_amount', ['minimum_amount' => $currency . $min_decrement_amount, 'maximum_amount' => $currency . $max_decrement_amount]);
 
         $validator = Validator::make($request->all(), [
-            'decrease_amount' => ['required', 'integer', 'min:'.$min_decrement_amount, 'max:'.$max_decrement_amount],
+            'decrease_amount' => ['required', 'integer', 'min:' . $min_decrement_amount, 'max:' . $max_decrement_amount],
         ], [
             'decrease_amount.min' => $message,
             'decrease_amount.max' => $message,
@@ -309,7 +309,7 @@ class DpsService
         // Decrease amount added to user balance
         $dps->user->increment('balance', $request->integer('decrease_amount') - $charge);
 
-        (new Txn)->new($request->integer('decrease_amount') - $charge, $charge, $request->integer('decrease_amount'), 'System', 'DPS Decreased #'.$dps->dps_id.'', TxnType::DpsDecrease, TxnStatus::Success, '', null, $dps->user_id, null, 'User');
+        (new Txn)->new($request->integer('decrease_amount') - $charge, $charge, $request->integer('decrease_amount'), 'System', 'DPS Decreased #' . $dps->dps_id . '', TxnType::DpsDecrease, TxnStatus::Success, '', null, $dps->user_id, null, 'User');
 
         // Decrease Amount
         $dps->per_installment -= $request->integer('decrease_amount');

@@ -10,9 +10,11 @@ use App\Models\DepositMethod;
 use App\Models\Gateway;
 use App\Models\LevelReferral;
 use App\Models\Transaction;
+use App\Models\User;
 use App\Traits\ImageUpload;
 use App\Traits\NotifyTrait;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Validator;
 use Purifier;
 use Txn;
@@ -82,7 +84,7 @@ class DepositController extends Controller
 
         if (isset($input['gateway_id'])) {
             $gateway = Gateway::find($input['gateway_id']);
-            $methodCode = $gateway->gateway_code.'-'.strtolower($input['currency']);
+            $methodCode = $gateway->gateway_code . '-' . strtolower($input['currency']);
         }
 
         $gateway_code = $input['method_code'] ?? $methodCode;
@@ -112,7 +114,7 @@ class DepositController extends Controller
         ];
 
         $depositMethod = DepositMethod::create($data);
-        notify()->success($depositMethod->name.' '.__(' Method Created'));
+        notify()->success($depositMethod->name . ' ' . __(' Method Created'));
 
         return redirect()->route('admin.deposit.method.list', $depositMethod->type);
     }
@@ -156,7 +158,6 @@ class DepositController extends Controller
             if (! $user->can('automatic-gateway-manage')) {
                 return redirect()->route('admin.deposit.method.list', $depositMethod->type);
             }
-
         } else {
             if (! $user->can('manual-gateway-manage')) {
                 return redirect()->route('admin.deposit.method.list', $depositMethod->type);
@@ -185,7 +186,7 @@ class DepositController extends Controller
         }
 
         $depositMethod->update($data);
-        notify()->success($depositMethod->name.' '.__(' Method Updated'));
+        notify()->success($depositMethod->name . ' ' . __(' Method Updated'));
 
         return redirect()->route('admin.deposit.method.list', $depositMethod->type);
     }
@@ -261,18 +262,23 @@ class DepositController extends Controller
         $approvalCause = $input['message'];
         $transaction = Transaction::find($id);
 
+        Log::info($input);
+
         if (isset($input['approve'])) {
 
             // Level referral
             if (setting('deposit_level')) {
-                $level = LevelReferral::where('type', 'deposit')->max('the_order') + 1;
-                creditReferralBonus($transaction->user, 'deposit', $transaction->amount, $level);
+                // $level = LevelReferral::where('type', 'deposit')->max('the_order') + 1;
+                creditReferralBonus($transaction->user, 'deposit', $transaction->amount);
             }
 
             Txn::update($transaction->tnx, TxnStatus::Success, $transaction->user_id, $approvalCause);
 
-            notify()->success('Approved successfully');
+            $user = User::find($transaction->user_id);
 
+            $user->increment('balance', $transaction->amount);
+
+            notify()->success('Approved successfully');
         } elseif (isset($input['reject'])) {
 
             Txn::update($transaction->tnx, TxnStatus::Failed, $transaction->user_id, $approvalCause);

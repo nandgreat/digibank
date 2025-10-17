@@ -164,4 +164,12 @@ class GiftCardController extends Controller
             'giftcard' => $giftcard,
         ]);
     }
+
+    public function destroy($id)
+    {
+        $giftcard = GiftCard::destroy($id);
+        notify()->success("Gift card deleted successfully", "Delete Success");
+
+        return redirect()->back();
+    }
 }

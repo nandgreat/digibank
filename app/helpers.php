@@ -5,6 +5,7 @@ use App\Enums\TxnStatus;
 use App\Enums\TxnType;
 use App\Models\Gateway;
 use App\Models\Language;
+use App\Models\LevelReferral;
 use App\Models\Loan;
 use App\Models\Ticket;
 use App\Models\Transaction;
@@ -109,7 +110,7 @@ if (! function_exists('getCountries')) {
 
     function getCountries()
     {
-        return json_decode(file_get_contents(resource_path().'/json/CountryCodes.json'), true);
+        return json_decode(file_get_contents(resource_path() . '/json/CountryCodes.json'), true);
     }
 }
 
@@ -130,14 +131,14 @@ if (! function_exists('getJsonData')) {
 
     function getJsonData($fileName)
     {
-        return file_get_contents(resource_path()."/json/$fileName.json");
+        return file_get_contents(resource_path() . "/json/$fileName.json");
     }
 }
 
 if (! function_exists('getTimezone')) {
     function getTimezone()
     {
-        $timeZones = json_decode(file_get_contents(resource_path().'/json/timeZone.json'), true);
+        $timeZones = json_decode(file_get_contents(resource_path() . '/json/timeZone.json'), true);
 
         return array_values(Arr::sort($timeZones, function ($value) {
             return $value['name'];
@@ -158,7 +159,7 @@ if (! function_exists('getLocation')) {
         $clientIp = request()->ip();
         $ip = $clientIp == '127.0.0.1' ? '103.77.188.202' : $clientIp;
 
-        $location = json_decode(curl_get_file_contents('http://ip-api.com/json/'.$ip), true);
+        $location = json_decode(curl_get_file_contents('http://ip-api.com/json/' . $ip), true);
 
         $currentCountry = collect(getCountries())->first(function ($value, $key) use ($location) {
             return data_get($value, 'code') == $location['countryCode'];
@@ -227,10 +228,10 @@ if (! function_exists('safe')) {
 
             $emailParts = explode('@', $input);
             $username = $emailParts[0];
-            $hiddenUsername = substr($username, 0, 2).str_repeat('*', strlen($username) - 2);
-            $hiddenEmailDomain = substr($emailParts[1], 0, 2).str_repeat('*', strlen($emailParts[1]) - 3).$emailParts[1][strlen($emailParts[1]) - 1];
+            $hiddenUsername = substr($username, 0, 2) . str_repeat('*', strlen($username) - 2);
+            $hiddenEmailDomain = substr($emailParts[1], 0, 2) . str_repeat('*', strlen($emailParts[1]) - 3) . $emailParts[1][strlen($emailParts[1]) - 1];
 
-            return $hiddenUsername.'@'.$hiddenEmailDomain;
+            return $hiddenUsername . '@' . $hiddenEmailDomain;
         }
 
         return preg_replace('/(\d{3})\d{3}(\d{3})/', '$1****$2', $input);
@@ -238,9 +239,11 @@ if (! function_exists('safe')) {
 }
 
 if (! function_exists('creditReferralBonus')) {
-    function creditReferralBonus($user, $type, $mainAmount, $level = null, $depth = 1, $fromUser = null)
+    function creditReferralBonus($user, $type, $mainAmount, $depth = 1, $fromUser = null)
     {
-        $LevelReferral = \App\Models\LevelReferral::where('type', $type)->where('the_order', $depth)->first('bounty');
+        $level = LevelReferral::where('type', $type)->max('the_order') + 1;
+
+        $LevelReferral = LevelReferral::where('type', $type)->where('the_order', $depth)->first('bounty');
 
         if ($user->ref_id !== null && $depth <= $level && $LevelReferral) {
             $referrer = \App\Models\User::find($user->ref_id);
@@ -250,7 +253,7 @@ if (! function_exists('creditReferralBonus')) {
 
             $fromUserReferral = $fromUser == null ? $user : $fromUser;
 
-            $description = ucwords($type).' Referral Bonus Via '.$fromUserReferral->full_name.' - Level '.$depth;
+            $description = ucwords($type) . ' Referral Bonus Via ' . $fromUserReferral->full_name . ' - Level ' . $depth;
 
             Txn::new($amount, 0, $amount, 'System', $description, TxnType::Referral, TxnStatus::Success, null, null, $referrer->id, $fromUserReferral->id, 'User', [], 'none', $depth, $type, true);
 
@@ -372,7 +375,7 @@ if (! function_exists('pending_count')) {
 if (! function_exists('content_exists')) {
     function content_exists($url)
     {
-        return file_exists(base_path('assets/'.$url));
+        return file_exists(base_path('assets/' . $url));
     }
 }
 

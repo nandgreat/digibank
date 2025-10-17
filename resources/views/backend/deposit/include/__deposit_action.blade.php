@@ -7,17 +7,17 @@
         {{ __('Deposit Wallet') }}:
         <strong>
             @if ($data->wallet_type == 'default')
-                {{ __('Default Wallet') }}
+            {{ __('Default Wallet') }}
             @else
-                {{ $data?->userWallet?->currency?->name }} {{ __('Wallet') }}
+            {{ $data?->userWallet?->currency?->name }} {{ __('Wallet') }}
             @endif
         </strong> <br>
         {{ __('Total amount') }}: <strong>{{ $data->final_amount. ' '.$currency }}</strong>
     </li>
     @if($data->pay_currency != $currency)
-        <li class="list-group-item">
-            {{ __('Conversion amount') }}: <strong>{{ $data->pay_amount. ' '.$data->pay_currency }}</strong>
-        </li>
+    <li class="list-group-item">
+        {{ __('Conversion amount') }}: <strong>{{ $data->pay_amount. ' '.$data->pay_currency }}</strong>
+    </li>
     @endif
 
 </ul>
@@ -25,17 +25,17 @@
 <ul class="list-group mb-4">
 
     @foreach( json_decode($data->manual_field_data) as $key => $value)
-        <li class="list-group-item">
-            {{ $key }}:
+    <li class="list-group-item">
+        {{ $key }}:
 
-            @if($value != new stdClass())
-                @if( file_exists('assets/'.$value))
-                    <img src="{{ asset($value) }}" alt=""/>
-                @else
-                    <strong>{{ $value }}</strong>
-                @endif
-            @endif
-        </li>
+        @if($value != new stdClass())
+        @if( file_exists($value))
+        <img src="{{ asset($value) }}" alt="" />
+        @else
+        <strong>{{ $value }}</strong>
+        @endif
+        @endif
+    </li>
     @endforeach
 </ul>
 
@@ -64,6 +64,3 @@
     'use strict';
     lucide.createIcons();
 </script>
-
-
-

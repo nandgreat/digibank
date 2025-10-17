@@ -189,7 +189,7 @@ class DpsController extends Controller
         $currency = setting('currency_symbol', 'global');
 
         if ($user->balance <= $amount) {
-            $message = __('Insufficient Balance. User balance must be upper than '.$currency.$amount);
+            $message = __('Insufficient Balance. User balance must be upper than ' . $currency . $amount);
             notify()->error($message, 'Error');
 
             return redirect()->back();
@@ -226,11 +226,11 @@ class DpsController extends Controller
 
             $user->decrement('balance', $amount);
 
-            Txn::new($amount, 0, $amount, 'System', 'DPS Plan Subscribed #'.$dps->dps_id.'', TxnType::DpsInstallment, TxnStatus::Success, '', null, $user->id, null, 'User');
+            Txn::new($amount, 0, $amount, 'System', 'DPS Plan Subscribed #' . $dps->dps_id . '', TxnType::DpsInstallment, TxnStatus::Success, '', null, $user->id, null, 'User');
 
             if (setting('dps_level')) {
-                $level = LevelReferral::where('type', 'dps')->max('the_order') + 1;
-                creditReferralBonus($user, 'dps', $transaction->paid_amount, $level);
+                // $level = LevelReferral::where('type', 'dps')->max('the_order') + 1;
+                creditReferralBonus($user, 'dps', $transaction->paid_amount);
             }
 
             $dps->given_installment = 1;

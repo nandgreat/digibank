@@ -6,6 +6,7 @@ use App\Enums\TxnStatus;
 use App\Models\DepositMethod;
 use App\Models\LevelReferral;
 use App\Models\Transaction;
+use App\Models\User;
 use Illuminate\Support\Facades\Session;
 use Payment\Binance\BinanceTxn;
 use Payment\Blockchain\BlockchainTxn;
@@ -63,9 +64,9 @@ trait Payment
         $symbol = setting('currency_symbol', 'global');
         $notify = [
             'card-header' => 'Withdraw Money',
-            'title' => $symbol.$txnInfo->amount.' Withdraw Request Successful',
+            'title' => $symbol . $txnInfo->amount . ' Withdraw Request Successful',
             'p' => 'The Withdraw Request has been successfully sent',
-            'strong' => 'Transaction ID: '.$txnInfo->tnx,
+            'strong' => 'Transaction ID: ' . $txnInfo->tnx,
             'action' => route('user.withdraw.view'),
             'a' => 'WITHDRAW REQUEST AGAIN',
             'view_name' => 'withdraw',
@@ -83,10 +84,18 @@ trait Payment
     {
         $tnxInfo = Transaction::tnx($tnx);
 
+        $user = User::where('id', $tnxInfo->user_id)->first();
+
         $title = '';
         switch ($status) {
             case 'success':
                 $title = 'Successfully';
+
+                if ($tnxInfo->pay_currency == setting('site_currency')) {
+
+                    $user->increment('balance', $tnxInfo->amount);
+                }
+
                 break;
             case 'pending':
                 $title = 'Pending';
@@ -101,7 +110,7 @@ trait Payment
             'card-header' => "$status Your Deposit Process",
             'title' => "$symbol $tnxInfo->amount Deposit $title",
             'p' => "The amount has been $title added into your account",
-            'strong' => 'Transaction ID: '.$tnx,
+            'strong' => 'Transaction ID: ' . $tnx,
             'action' => route('user.deposit.amount'),
             'a' => 'Deposit again',
         ];
@@ -144,8 +153,8 @@ trait Payment
         Txn::update($ref, TxnStatus::Success, $txnInfo->user_id);
 
         if (setting('deposit_level')) {
-            $level = LevelReferral::where('type', 'deposit')->max('the_order') + 1;
-            creditReferralBonus($txnInfo->user, 'deposit', $txnInfo->amount, $level);
+            // $level = LevelReferral::where('type', 'deposit')->max('the_order') + 1;
+            creditReferralBonus($txnInfo->user, 'deposit', $txnInfo->amount);
         }
 
         if ($isRedirect) {

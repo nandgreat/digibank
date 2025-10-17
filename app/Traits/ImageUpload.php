@@ -28,12 +28,12 @@ trait ImageUpload
         }
 
         $image_name = Str::random(20);
-        $image_full_name = $image_name.'.'.$ext;
-        $upload_path = 'assets/global/images/';
-        $image_url = $upload_path.$image_full_name;
+        $image_full_name = $image_name . '.' . $ext;
+        $upload_path = 'global/images/';
+        $image_url = $upload_path . $image_full_name;
         $success = $query->move($upload_path, $image_full_name);
 
-        return str_replace('assets/', '', $image_url);
+        return str_replace('', '', $image_url);
     }
 
     public function fileUpload($query, $old = null)
@@ -46,13 +46,13 @@ trait ImageUpload
             self::delete($old);
         }
 
-        return str_replace('assets/', '', 'assets/global/files/'.$file_name);
+        return str_replace('assets/', '', 'assets/global/files/' . $file_name);
     }
 
     protected function delete($path)
     {
-        if (file_exists('assets/'.$path)) {
-            @unlink('assets/'.$path);
+        if (file_exists('assets/' . $path)) {
+            @unlink('assets/' . $path);
         }
     }
 }

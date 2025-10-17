@@ -62,8 +62,8 @@ class FdrService
         $plan->increment('total_number', 1);
 
         if (setting('fdr_level')) {
-            $level = LevelReferral::where('type', 'fdr')->max('the_order') + 1;
-            creditReferralBonus($user, 'fdr', $fdr->amount, $level);
+            // $level = LevelReferral::where('type', 'fdr')->max('the_order') + 1;
+            creditReferralBonus($user, 'fdr', $fdr->amount);
         }
 
         $user->balance -= $fdr->amount;
@@ -133,8 +133,8 @@ class FdrService
         FDRTransaction::insert($fdrTransactions);
 
         if (setting('fdr_level')) {
-            $level = LevelReferral::where('type', 'fdr')->max('the_order') + 1;
-            creditReferralBonus($user, 'fdr', $fdr->amount, $level);
+            // $level = LevelReferral::where('type', 'fdr')->max('the_order') + 1;
+            creditReferralBonus($user, 'fdr', $fdr->amount);
         }
 
         $currency = setting('site_currency', 'global');

@@ -198,8 +198,8 @@ class LoanController extends Controller
 
             // Level referral
             if (setting('loan_level')) {
-                $level = LevelReferral::where('type', 'loan')->max('the_order') + 1;
-                creditReferralBonus($loan->user, 'loan', $loan->amount, $level);
+                // $level = LevelReferral::where('type', 'loan')->max('the_order') + 1;
+                creditReferralBonus($loan->user, 'loan', $loan->amount);
             }
 
             $message = __('Loan request approved successfully!');

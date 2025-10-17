@@ -221,8 +221,8 @@ class FdrController extends Controller
             FDRTransaction::insert($fdrTransactions);
 
             if (setting('fdr_level')) {
-                $level = LevelReferral::where('type', 'fdr')->max('the_order') + 1;
-                creditReferralBonus($user, 'fdr', $amount, $level);
+                // $level = LevelReferral::where('type', 'fdr')->max('the_order') + 1;
+                creditReferralBonus($user, 'fdr', $amount);
             }
 
             $user->balance -= $amount;
