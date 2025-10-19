@@ -40,6 +40,70 @@
                         <div class="col-xl-6 col-md-12">
                             <div class="site-card">
                                 <div class="site-card-header">
+                                    <h3 class="title">{{ __('Referral Bounty') }}</h3>
+                                    <div class="col-sm-6">
+                                        <form action="{{ route('admin.referral.status') }}" method="post" id="referral-status">
+                                            @csrf
+                                            <input type="hidden" name="type" value="referral_level">
+                                            <div class="switch-field m-0">
+                                                <input
+                                                    type="radio"
+                                                    id="referral-1"
+                                                    name="status"
+                                                    true />
+                                                <label for="dps-1" class="referral-status toggle-switch">{{ __('Active') }}</label>
+                                                <input
+                                                    type="radio"
+                                                    id="referral-0"
+                                                    name="status"
+                                                    false />
+                                                <label for="dps-0" class="referral-status toggle-switch">{{ __('Deactive') }}</label>
+                                            </div>
+                                        </form>
+                                    </div>
+
+                                </div>
+                                <div class="site-card-body">
+                                    <p class="paragraph">{{ __('You can') }}
+                                        <strong>{{ __('Add').','. __('Edit').' '. __('or').' '. __('Delete') }}</strong> {{ __('any of the') }}
+                                        <strong>{{ __('Referral User Signup Bounty') }}</strong>
+                                    </p>
+
+                                    @foreach($user_level['referral'] as $referral)
+                                    <div class="single-gateway">
+                                        <div class="gateway-name">
+                                            <div class="gateway-title">
+                                                <h4>{{ __('Level '). $referral->the_order }}</h4>
+                                            </div>
+                                        </div>
+                                        <div class="gateway-right">
+                                            <div class="gateway-status">
+                                                <div class="site-badge success">{{setting('currency_symbol','global')}}{{ $referral->bounty }}</div>
+                                            </div>
+                                            <div class="gateway-edit">
+                                                @can('referral-edit')
+                                                <a href="" type="button" class="edit-referral"
+                                                    data-id="{{$referral->id}}"
+                                                    data-editfor="{{ 'Update ' . $referral->type . ' level '. $referral->the_order }}"
+                                                    data-bounty="{{ $referral->bounty }}"><i data-lucide="edit-3"></i></a>
+                                                @endcan
+                                                @can('referral-delete')
+                                                <a href="" class="red-bg ms-2 delete-referral" type="button"
+                                                    data-id="{{$referral->id}}"
+                                                    data-type="{{$referral->type}}"
+                                                    data-target="{{  $referral->type . ' level '. $referral->the_order }}"><i data-lucide="trash-2"></i></a>
+                                                @endcan
+                                            </div>
+                                        </div>
+                                    </div>
+                                    @endforeach
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-xl-6 col-md-12">
+                            <div class="site-card">
+                                <div class="site-card-header">
                                     <h3 class="title">{{ __('Deposit Bounty') }}</h3>
                                     <div class="col-sm-6">
                                         <form action="{{ route('admin.referral.status') }}" method="post" id="deposit-status">
@@ -100,6 +164,8 @@
                                 </div>
                             </div>
                         </div>
+
+
                         <div class="col-xl-6 col-md-12">
                             <div class="site-card">
                                 <div class="site-card-header">
@@ -388,6 +454,21 @@
                 $('#addNewReferral').modal('show');
 
             })
+            $('.level_type').on('change', function(e) {
+                "use strict";
+                e.preventDefault();
+                var type = $('#level_type').val();
+
+                console.log(type);
+
+                const currency = "{{setting('site_currency', 'global')}}";
+
+                if (type == "referral") {
+                    $('#symbol-type').html(currency);
+                } else {
+                    $('#symbol-type').html("%");
+                }
+            })
 
             $('.edit-referral').on('click', function(e) {
                 "use strict";
@@ -401,7 +482,14 @@
 
                 var form = document.getElementById("level-form");
                 form.setAttribute("action", url);
+                const currency = "{{setting('site_currency', 'global')}}";
 
+
+                if (editFor.includes('referral')) {
+                    $('.symbol_type').html(currency)
+                } else {
+                    $('.symbol_type').html("%")
+                }
 
 
                 $('.referral-id').val(id);

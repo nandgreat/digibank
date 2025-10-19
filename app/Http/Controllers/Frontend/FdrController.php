@@ -30,7 +30,7 @@ class FdrController extends Controller
             notify()->error(__('FDR currently unavailable!'), 'Error');
 
             return to_route('user.dashboard');
-        } elseif (! setting('kyc_fdr') && ! auth()->user()->kyc) {
+        } elseif (! setting('kyc_fdr') &&  auth()->user()->kyc != 1) {
             notify()->error(__('Please verify your KYC.'), 'Error');
 
             return to_route('user.dashboard');
@@ -111,7 +111,7 @@ class FdrController extends Controller
         $max_decrease_amount = $plan->max_decrement_amount;
 
         if ($amount < $min_decrease_amount || $amount > $max_decrease_amount) {
-            $message = __('You can decrease minimum amount is :minimum_amount and maximum is :maximum_amount', ['minimum_amount' => $currency.$min_decrease_amount, 'maximum_amount' => $currency.$max_decrease_amount]);
+            $message = __('You can decrease minimum amount is :minimum_amount and maximum is :maximum_amount', ['minimum_amount' => $currency . $min_decrease_amount, 'maximum_amount' => $currency . $max_decrease_amount]);
             notify()->error($message);
 
             return redirect()->back();
@@ -145,7 +145,7 @@ class FdrController extends Controller
         // Decrease amount added to user balance
         $fdr->user->increment('balance', $request->integer('decrease_amount') - $charge);
 
-        Txn::new($request->integer('decrease_amount') - $charge, $charge, $total_amount, 'System', 'FDR Decreased #'.$fdr->fdr_id.'', TxnType::FdrDecrease, TxnStatus::Success, null, null, auth()->id(), null, 'User');
+        Txn::new($request->integer('decrease_amount') - $charge, $charge, $total_amount, 'System', 'FDR Decreased #' . $fdr->fdr_id . '', TxnType::FdrDecrease, TxnStatus::Success, null, null, auth()->id(), null, 'User');
 
         // Calculate interest amount
         $intereset_amount = ($fdr->amount / 100) * $fdr->plan->interest_rate;
@@ -186,7 +186,7 @@ class FdrController extends Controller
         $fdrs = Fdr::with(['user', 'plan', 'transactions'])
             ->where('user_id', auth()->id())
             ->when(request('fdr_id'), function ($query) {
-                $query->where('fdr_id', 'LIKE', '%'.request('fdr_id').'%');
+                $query->where('fdr_id', 'LIKE', '%' . request('fdr_id') . '%');
             })
             ->when(request('daterange'), function ($query) use ($from_date, $to_date) {
                 $query->whereDate('created_at', '>=', Carbon::parse($from_date)->format('Y-m-d'));

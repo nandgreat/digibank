@@ -54,6 +54,7 @@ class UserReferralController extends Controller
     {
 
         $referralType = [
+            ReferralType::Referral,
             ReferralType::Deposit,
             ReferralType::DPS,
             ReferralType::FDR,
@@ -61,13 +62,18 @@ class UserReferralController extends Controller
             ReferralType::PayBill,
         ];
 
+        $referral = UserLevelReferral::where(['type' => ReferralType::Referral->value, 'user_id' => $userId])->get();
         $deposits = UserLevelReferral::where(['type' => ReferralType::Deposit->value, 'user_id' => $userId])->get();
         $dpses = UserLevelReferral::where(['type' => ReferralType::DPS->value, 'user_id' => $userId])->get();
         $fdrs = UserLevelReferral::where(['type' => ReferralType::FDR->value, 'user_id' => $userId])->get();
         $loans = UserLevelReferral::where(['type' => ReferralType::Loan->value, 'user_id' => $userId])->get();
         $bills = UserLevelReferral::where(['type' => ReferralType::PayBill->value, 'user_id' => $userId])->get();
 
-        return ['referralType' => $referralType, 'dpses' => $dpses, 'deposits' => $deposits, 'fdrs' => $fdrs, 'loans' => $loans, 'bills' => $bills];
+        if ($referral->isNotEmpty()) {
+            array_shift($referralType);
+        }
+
+        return ['referralType' => $referralType, 'dpses' => $dpses, 'referral' => $referral, 'deposits' => $deposits, 'fdrs' => $fdrs, 'loans' => $loans, 'bills' => $bills];
     }
 
     /**

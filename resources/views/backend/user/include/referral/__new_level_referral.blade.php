@@ -18,7 +18,7 @@
                         <h3 class="title mb-4">{{ __('Add New') }}</h3>
                         <div class="site-input-groups">
                             <label for="" class="box-input-label">{{ __('Choose Type:') }}</label>
-                            <select name="level_type" class="form-select mb-0" id="" required>
+                            <select name="level_type" class="form-select mb-0 level_type" id="level_type" required>
                                 <option value="">--{{ __('Select One') }}--</option>
                                 @foreach( $user_level['referralType'] as $key => $type)
                                 <option value="{{ $type->value }}"> {{ ucwords(str_replace('_',' ',$type->value)) }}</option>
@@ -30,7 +30,7 @@
                             <label for="" class="box-input-label">{{ __('Bounty:') }}</label>
                             <div class="input-group joint-input">
                                 <input type="text" class="form-control" name="bounty" oninput="this.value = validateDouble(this.value)">
-                                <span class="input-group-text">%</span>
+                                <span class="input-group-text" id='symbol-type'>%</span>
                             </div>
                         </div>
 

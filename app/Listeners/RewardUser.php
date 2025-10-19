@@ -8,6 +8,7 @@ use App\Events\UserReferred;
 use App\Models\ReferralLink;
 use App\Models\ReferralRelationship;
 use App\Models\User;
+use App\Models\UserLevelReferral;
 use Txn;
 
 class RewardUser
@@ -45,8 +46,16 @@ class RewardUser
                 $referralBonus = (float) setting('referral_bonus', 'fee');
                 // User who was sharing link
                 $provider = $referral->user;
-                $provider->increment('balance', $referralBonus);
-                Txn::new($referralBonus, 0, $referralBonus, 'System', 'Referral Bonus via '.$event->user->full_name, TxnType::Referral, TxnStatus::Success, null, null, $provider->id);
+
+                $referral = UserLevelReferral::where(['type' => 'referral', 'user_id' => $provider->id])->first();
+
+                if ($referral) {
+                    $provider->increment('balance', $referral->bounty);
+                } else {
+                    $provider->increment('balance', $referralBonus);
+                }
+
+                Txn::new($referralBonus, 0, $referralBonus, 'System', 'Referral Bonus via ' . $event->user->full_name, TxnType::Referral, TxnStatus::Success, null, null, $provider->id);
             }
         }
     }

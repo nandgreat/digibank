@@ -25,7 +25,7 @@ class BillService
 
     public function validate(Request $request)
     {
-        if (! setting('kyc_pay_bill') && ! auth()->user()->kyc) {
+        if (! setting('kyc_pay_bill') && auth()->user()->kyc != 1) {
             throw ValidationException::withMessages(['error' => __('Please verify your KYC.')]);
         }
 
@@ -69,7 +69,7 @@ class BillService
 
             auth()->user()->decrement('balance', $amount);
 
-            (new Txn)->new($amount, $charge, $amount + $charge, 'System', 'Pay Bill "'.$service->name.'"', TxnType::PayBill, TxnStatus::Success, '', null, $bill->user_id, null, 'User');
+            (new Txn)->new($amount, $charge, $amount + $charge, 'System', 'Pay Bill "' . $service->name . '"', TxnType::PayBill, TxnStatus::Success, '', null, $bill->user_id, null, 'User');
 
             $shortcodes = [
                 '[[user_name]]' => auth()->user()->full_name,

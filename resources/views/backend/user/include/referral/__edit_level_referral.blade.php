@@ -21,7 +21,7 @@
                             <label for="" class="box-input-label">{{ __('Bounty:') }}</label>
                             <div class="input-group joint-input">
                                 <input type="text" class="form-control bounty" name="bounty" oninput="this.value = validateDouble(this.value)">
-                                <span class="input-group-text">%</span>
+                                <span class="input-group-text symbol_type">%</span>
                             </div>
                         </div>
 
@@ -29,7 +29,7 @@
                         <div class="action-btns">
                             <button type="submit" class="site-btn-sm primary-btn me-2">
                                 <i data-lucide="check"></i>
-                                {{ __('Save Changing') }}
+                                {{ __('Save Change') }}
                             </button>
                             <a
                                 href="#"

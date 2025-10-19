@@ -35,7 +35,7 @@ class WithdrawController extends Controller
 
     public function store(Request $request)
     {
-        if (! setting('kyc_withdraw') && ! auth()->user()->kyc) {
+        if (! setting('kyc_withdraw') && auth()->user()->kyc != 1) {
             notify()->error(__('Please verify your KYC.'), 'Error');
 
             return to_route('user.dashboard');
@@ -169,23 +169,23 @@ class WithdrawController extends Controller
         $method = $withdrawAccount->method;
         $charge = $method->charge;
         $name = $withdrawAccount->method_name;
-        $processingTime = (int) $method->required_time > 0 ? 'Processing Time: '.$withdrawAccount->method->required_time.$withdrawAccount->method->required_time_format : 'This Is Automatic Method';
+        $processingTime = (int) $method->required_time > 0 ? 'Processing Time: ' . $withdrawAccount->method->required_time . $withdrawAccount->method->required_time_format : 'This Is Automatic Method';
 
         $info = [
             'name' => $name,
             'charge' => $charge,
             'charge_type' => $withdrawAccount->method->charge_type,
-            'range' => 'Minimum '.$method->min_withdraw.' '.$currency.' and '.'Maximum '.$method->max_withdraw.' '.$currency,
+            'range' => 'Minimum ' . $method->min_withdraw . ' ' . $currency . ' and ' . 'Maximum ' . $method->max_withdraw . ' ' . $currency,
             'processing_time' => $processingTime,
             'rate' => $method->rate,
             'pay_currency' => $method->currency,
-            'logo' => "<img class='table-icon' src='".asset($withdrawAccount->method->icon)."' />",
+            'logo' => "<img class='table-icon' src='" . asset($withdrawAccount->method->icon) . "' />",
         ];
 
         if ($withdrawAccount->method->charge_type != 'fixed') {
             $charge = ($charge / 100) * $amount;
         }
-        $conversionRate = $method->currency != $currency ? $method->rate.' '.$method->currency : null;
+        $conversionRate = $method->currency != $currency ? $method->rate . ' ' . $method->currency : null;
         $html = view('frontend::withdraw.include.__details', compact('credentials', 'name', 'charge', 'conversionRate'))->render();
 
         return [
@@ -243,8 +243,8 @@ class WithdrawController extends Controller
             $currencySymbol = setting('currency_symbol', 'global');
 
             $message = __('Please withdraw the Amount within the range :min to :max', [
-                'min' => $currencySymbol.$withdrawMethod->min_withdraw,
-                'max' => $currencySymbol.$withdrawMethod->max_withdraw,
+                'min' => $currencySymbol . $withdrawMethod->min_withdraw,
+                'max' => $currencySymbol . $withdrawMethod->max_withdraw,
             ]);
 
             notify()->error($message, 'Error');
@@ -273,7 +273,7 @@ class WithdrawController extends Controller
             $charge,
             $totalAmount,
             $withdrawMethod->name,
-            'Withdraw With '.$withdrawAccount->method_name,
+            'Withdraw With ' . $withdrawAccount->method_name,
             $type,
             TxnStatus::Pending,
             $withdrawMethod->currency,
@@ -293,9 +293,9 @@ class WithdrawController extends Controller
         $symbol = setting('currency_symbol', 'global');
         $notify = [
             'card-header' => 'Withdraw Money',
-            'title' => $symbol.$txnInfo->amount.' Withdraw Request Successful',
+            'title' => $symbol . $txnInfo->amount . ' Withdraw Request Successful',
             'p' => 'The Withdraw Request has been successfully sent',
-            'strong' => 'Transaction ID: '.$txnInfo->tnx,
+            'strong' => 'Transaction ID: ' . $txnInfo->tnx,
             'action' => route('user.withdraw.view'),
             'a' => 'WITHDRAW REQUEST AGAIN',
             'view_name' => 'withdraw',
@@ -307,7 +307,7 @@ class WithdrawController extends Controller
             '[[full_name]]' => $txnInfo->user->full_name,
             '[[txn]]' => $txnInfo->tnx,
             '[[method_name]]' => $withdrawMethod->name,
-            '[[withdraw_amount]]' => $txnInfo->amount.setting('site_currency', 'global'),
+            '[[withdraw_amount]]' => $txnInfo->amount . setting('site_currency', 'global'),
             '[[site_title]]' => setting('site_title', 'global'),
             '[[site_url]]' => route('home'),
         ];
@@ -324,7 +324,7 @@ class WithdrawController extends Controller
      */
     public function withdraw()
     {
-        if (! setting('kyc_withdraw') && ! auth()->user()->kyc) {
+        if (! setting('kyc_withdraw') && auth()->user()->kyc != 1) {
             notify()->error(__('Please verify your KYC.'), 'Error');
 
             return to_route('user.dashboard');

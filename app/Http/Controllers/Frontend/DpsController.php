@@ -25,7 +25,7 @@ class DpsController extends Controller
             notify()->error(__('DPS currently unavailable!'), 'Error');
 
             return to_route('user.dashboard');
-        } elseif (! setting('kyc_dps') && ! auth()->user()->kyc) {
+        } elseif (! setting('kyc_dps') && auth()->user()->kyc != 1) {
             notify()->error(__('Please verify your KYC.'), 'Error');
 
             return to_route('user.dashboard');

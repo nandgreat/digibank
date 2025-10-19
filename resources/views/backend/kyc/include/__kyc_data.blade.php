@@ -25,7 +25,7 @@
                             <li class="list-group-item">
                                 <small><i>{{ $key }}:</i>
                                     @if (is_string($value))
-                                    @if(file_exists(base_path('assets/'.$value))) <br>
+                                    @if(file_exists(base_path($value))) <br>
                                     <a href="{{ asset($value) }}" target="_blank" data-bs-toggle="tooltip" title="Click here to view document">
                                         <img src="{{ asset($value) }}" alt="" />
                                     </a>
@@ -103,7 +103,7 @@
                                     <strong>{{ $value }}</strong>
                                     @endif
                                     @else
-                                        {{ implode(', ', $value) }}
+                                    {{ implode(', ', $value) }}
                                     @endif
                                 </small>
                             </li>
@@ -113,12 +113,12 @@
                             <li class="list-group-item">
                                 <small><i>{{ __('Status:') }}</i></small>
                                 @switch($kyc->status)
-                                    @case('approved')
-                                        <div class="site-badge success d-inline-block">{{ __('Approved') }}</div>
-                                        @break
-                                    @case('rejected')
-                                        <div class="site-badge danger d-inline-block">{{ __('Rejected') }}</div>
-                                        @break
+                                @case('approved')
+                                <div class="site-badge success d-inline-block">{{ __('Approved') }}</div>
+                                @break
+                                @case('rejected')
+                                <div class="site-badge danger d-inline-block">{{ __('Rejected') }}</div>
+                                @break
                                 @endswitch
                             </li>
                             @endif

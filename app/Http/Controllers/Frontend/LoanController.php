@@ -27,7 +27,7 @@ class LoanController extends Controller
             notify()->error(__('Loan currently unavailable!'), 'Error');
 
             return to_route('user.dashboard');
-        } elseif (! setting('kyc_loan') && ! auth()->user()->kyc) {
+        } elseif (! setting('kyc_loan') && auth()->user()->kyc != 1) {
             notify()->error(__('Please verify your KYC.'), 'Error');
 
             return to_route('user.dashboard');
@@ -45,7 +45,7 @@ class LoanController extends Controller
             notify()->error(__('Loan currently unavailable!'), 'Error');
 
             return to_route('user.dashboard');
-        } elseif (! setting('kyc_loan') && ! auth()->user()->kyc) {
+        } elseif (! setting('kyc_loan') && auth()->user()->kyc != 1) {
             notify()->error(__('Please verify your KYC.'), 'Error');
 
             return to_route('user.dashboard');

@@ -10,9 +10,11 @@ use App\Models\Loan;
 use App\Models\Ticket;
 use App\Models\Transaction;
 use App\Models\User;
+use App\Models\UserLevelReferral;
 use Carbon\Carbon;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Request;
 use Illuminate\Support\Str;
 
@@ -59,6 +61,10 @@ if (! function_exists('setting')) {
         }
 
         $value = \App\Models\Setting::get($key, $section, $default);
+
+        if ($key == "referral_bounty") {
+            Log::info($key);
+        }
 
         return is_null($value) ? value($default) : $value;
     }
@@ -241,25 +247,65 @@ if (! function_exists('safe')) {
 if (! function_exists('creditReferralBonus')) {
     function creditReferralBonus($user, $type, $mainAmount, $depth = 1, $fromUser = null)
     {
-        $level = LevelReferral::where('type', $type)->max('the_order') + 1;
+        Log::info("I am about to credit referral Bonus");
 
-        $LevelReferral = LevelReferral::where('type', $type)->where('the_order', $depth)->first('bounty');
+        if ($user->ref_id !== null) {
 
-        if ($user->ref_id !== null && $depth <= $level && $LevelReferral) {
-            $referrer = \App\Models\User::find($user->ref_id);
+            $userLevel = UserLevelReferral::where(['type' => $type, 'the_order' => $depth, 'user_id' => $user->ref_id])->first();
 
-            $bounty = $LevelReferral->bounty;
-            $amount = (float) ($mainAmount * $bounty) / 100;
+            if ($userLevel) {
 
-            $fromUserReferral = $fromUser == null ? $user : $fromUser;
+                Log::info($user->first_name . " user level referral");
 
-            $description = ucwords($type) . ' Referral Bonus Via ' . $fromUserReferral->full_name . ' - Level ' . $depth;
+                $referrer = \App\Models\User::find($user->ref_id);
 
-            Txn::new($amount, 0, $amount, 'System', $description, TxnType::Referral, TxnStatus::Success, null, null, $referrer->id, $fromUserReferral->id, 'User', [], 'none', $depth, $type, true);
+                Log::info($referrer->first_name . " bounty receiver");
 
-            $referrer->balance += $amount;
-            $referrer->save();
-            creditReferralBonus($referrer, $type, $mainAmount, $level, $depth + 1, $user);
+                $bounty = $userLevel->bounty;
+                $amount = (float) ($mainAmount * $bounty) / 100;
+                Log::info($amount . " amount received");
+
+                $fromUserReferral = $fromUser == null ? $user : $fromUser;
+
+                Log::info($fromUserReferral . " The main user 1 things");
+
+                $description = ucwords($type) . ' Referral Bonus Via ' . $fromUserReferral->first_name . ' - Level ' . $depth;
+
+                Txn::new($amount, 0, $amount, 'System', $description, TxnType::Referral, TxnStatus::Success, null, null, $referrer->id, $fromUserReferral->id, 'User', [], 'none', $depth, $type, true);
+
+                $referrer->balance += $amount;
+                $referrer->save();
+                creditReferralBonus($referrer, $type, $mainAmount, $depth + 1, $user);
+            } else {
+                Log::info($user->first_name . " global level referral");
+
+                $level = LevelReferral::where('type', $type)->max('the_order') + 1;
+
+                $LevelReferral = LevelReferral::where('type', $type)->where('the_order', $depth)->first('bounty');
+
+                if ($user->ref_id !== null && $depth <= $level && $LevelReferral) {
+                    $referrer = \App\Models\User::find($user->ref_id);
+
+                    Log::info($referrer->first_name . " bounty receiver");
+
+                    $bounty = $LevelReferral->bounty;
+                    $amount = (float) ($mainAmount * $bounty) / 100;
+                    Log::info($amount . " amount received");
+
+                    $fromUserReferral = $fromUser == null ? $user : $fromUser;
+
+                    Log::info($fromUserReferral . " The main user things");
+
+
+                    $description = ucwords($type) . ' Referral Bonus Via ' . $fromUserReferral->full_name . ' - Level ' . $depth;
+
+                    Txn::new($amount, 0, $amount, 'System', $description, TxnType::Referral, TxnStatus::Success, null, null, $referrer->id, $fromUserReferral->id, 'User', [], 'none', $depth, $type, true);
+
+                    $referrer->balance += $amount;
+                    $referrer->save();
+                    creditReferralBonus($referrer, $type, $mainAmount, $depth + 1, $user);
+                }
+            }
         }
     }
 }
