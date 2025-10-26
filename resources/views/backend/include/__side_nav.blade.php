@@ -292,6 +292,12 @@
                                 data-lucide="user-check"></i><span>{{ __('All DPS') }}</span></a>
                     </li>
                     @endcan
+                    @can('all-dps')
+                    <li class="side-nav-item {{ isActive('admin.dps.schedule*') }}">
+                        <a href="{{ route('admin.dps.schedule') }}"><i
+                                data-lucide="user-check"></i><span>{{ __('DPS Schedule') }}</span></a>
+                    </li>
+                    @endcan
                     @canany(['dps-plan-list', 'dps-plan-create', 'dps-plan-edit'])
                     <li class="side-nav-item {{ isActive('admin.plan.dps*') }}">
                         <a href="{{ route('admin.plan.dps.index') }}"><i
@@ -329,10 +335,17 @@
                                 data-lucide="user-check"></i><span>{{ __('Completed FDR') }}</span></a>
                     </li>
                     @endcan
+
                     @can('all-fdr')
                     <li class="side-nav-item {{ isActive('admin.fdr.all*') }}">
                         <a href="{{ route('admin.fdr.all') }}"><i
                                 data-lucide="user-check"></i><span>{{ __('All FDR') }}</span></a>
+                    </li>
+                    @endcan
+                    @can('completed-fdr')
+                    <li class="side-nav-item {{ isActive('admin.fdr.schedule*') }}">
+                        <a href="{{ route('admin.fdr.schedule') }}"><i
+                                data-lucide="user-check"></i><span>{{ __('FDR Schedule') }}</span></a>
                     </li>
                     @endcan
                     @canany(['fdr-plan-list', 'fdr-plan-create', 'fdr-plan-edit'])
@@ -388,6 +401,12 @@
                     <li class="side-nav-item {{ isActive('admin.loan.all*') }}">
                         <a href="{{ route('admin.loan.all') }}"><i
                                 data-lucide="user-check"></i><span>{{ __('All Loan') }}</span></a>
+                    </li>
+                    @endcan
+                    @can('all-loan')
+                    <li class="side-nav-item {{ isActive('admin.loan.all*') }}">
+                        <a href="{{ route('admin.loan.schedule') }}"><i
+                                data-lucide="user-check"></i><span>{{ __('Loan Schedules') }}</span></a>
                     </li>
                     @endcan
                     @canany(['loan-plan-list', 'loan-plan-create', 'loan-plan-edit', 'loan-plan-delete'])

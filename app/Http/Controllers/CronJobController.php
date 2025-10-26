@@ -9,12 +9,16 @@ use App\Enums\TxnStatus;
 use App\Enums\TxnType;
 use App\Models\CronJob;
 use App\Models\CronJobLog;
+use App\Models\DpsSchedule;
 use App\Models\DpsTransaction;
 use App\Models\Fdr;
 use App\Models\FdrPlan;
+use App\Models\FdrSchedule;
 use App\Models\FDRTransaction;
+use App\Models\LoanSchedule;
 use App\Models\LoanTransaction;
 use App\Models\Portfolio;
+use App\Models\Schedule;
 use App\Models\User;
 use App\Services\FdrService;
 use App\Traits\NotifyTrait;
@@ -233,6 +237,20 @@ class CronJobController extends Controller
                         // Get user data
                         $user = $dps->user;
 
+                        if ($plan->week_schedule) {
+                            $schedule = DpsSchedule::where(['name' => $today->englishDayOfWeek, 'status' => 1])->first();
+
+                            if (!$schedule) {
+                                \Log::info('Skipped DPS installment due to missing schedule', [
+                                    'installment_id' => $installment->id ?? null,
+                                    'dps_id' => $dps->id ?? null,
+                                    'user_id' => $user->id ?? null,
+                                    'day' => $today->englishDayOfWeek,
+                                ]);
+                                continue;
+                            }
+                        }
+
                         // Calculatate deferement charge
                         if ($installment->deferment != 0 && $installment->deferment >= $plan->delay_days) {
                             $charge = $plan->charge_type == 'percentage' ? (($plan->charge / 100) * $plan->per_installment) : $plan->charge;
@@ -351,6 +369,20 @@ class CronJobController extends Controller
                         // Get user data
                         $user = $loan->user;
 
+                        if ($plan->week_schedule) {
+                            $schedule = LoanSchedule::where(['name' => $today->englishDayOfWeek, 'status' => 1])->first();
+
+                            if (!$schedule) {
+                                \Log::info('Skipped Loan installment due to missing schedule', [
+                                    'installment_id' => $installment->id ?? null,
+                                    'dps_id' => $loan->id ?? null,
+                                    'user_id' => $user->id ?? null,
+                                    'day' => $today->englishDayOfWeek,
+                                ]);
+                                continue;
+                            }
+                        }
+
                         // Calculate per installment
                         $perInstallment = $installment->paid_amount;
 
@@ -464,6 +496,7 @@ class CronJobController extends Controller
 
             $fdrPlans = FdrPlan::where('status', FdrStatus::NotStarted->value)->where('start_date', '<=', Carbon::today())->get();
 
+
             if ($fdrPlans) {
                 $fdrService = new FdrService();
 
@@ -491,9 +524,9 @@ class CronJobController extends Controller
 
             DB::beginTransaction();
 
-            $today = now();
 
             $this->startCron();
+            $today = now();
 
             FDRTransaction::with('fdr')
                 ->where('given_date', '<=', $today)
@@ -505,8 +538,22 @@ class CronJobController extends Controller
                         $plan = $fdr->plan;
                         $user = $fdr->user;
 
-                        Log::info("Running FDR transaction with id $installment->id");
+                        $today = Carbon::now();
 
+                        Log::info("Running FDR transaction with id $installment->id");
+                        if ($plan->week_schedule) {
+                            $schedule = FdrSchedule::where(['name' => $today->englishDayOfWeek, 'status' => 1])->first();
+
+                            if (!$schedule) {
+                                \Log::info('Skipped FDR installment due to missing schedule', [
+                                    'installment_id' => $installment->id ?? null,
+                                    'dps_id' => $fdr->id ?? null,
+                                    'user_id' => $user->id ?? null,
+                                    'day' => $today->englishDayOfWeek,
+                                ]);
+                                continue;
+                            }
+                        }
 
                         $perInstallment = $installment->given_amount;
 
@@ -530,7 +577,6 @@ class CronJobController extends Controller
                         $installment->paid_amount = $perInstallment;
                         $installment->save();
                         Log::info("Updated paid amount for FDR transaction with $perInstallment");
-
 
                         Txn::new($perInstallment, 0, $perInstallment, 'System', 'FDR Installemnt', TxnType::FdrInstallment, TxnStatus::Success, '', null, $fdr->user_id, null, 'User');
 

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Backend;
 use App\Http\Controllers\Controller;
 use App\Models\DpsPlan;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Validator;
 
 class DpsPlanController extends Controller
@@ -48,6 +49,8 @@ class DpsPlanController extends Controller
             return redirect()->back();
         }
 
+        Log::info($request->all());
+
         $dps = new DpsPlan;
         $dps->name = $request->get('name');
         $dps->interval = $request->integer('interval');
@@ -55,6 +58,10 @@ class DpsPlanController extends Controller
         $dps->total_installment = $request->integer('total_installment');
         $dps->interest_rate = $request->float('interest_rate');
         $dps->total_deposit = $request->get('total_deposit');
+        $dps->start_date = $request->get('start_date');
+        $dps->end_date = $request->get('end_date');
+        $dps->period = $request->get('period');
+        $dps->autostart_on_slots_completed = $request->get('autostart_on_slots_completed');
         $dps->user_profit = $request->get('user_profit');
         $dps->total_mature_amount = $request->get('total_mature_amount');
         $dps->charge = $request->float('charge');
@@ -83,7 +90,6 @@ class DpsPlanController extends Controller
         $dps->decrement_fee = $request->float('decrement_fee');
         $dps->featured = $request->get('featured');
         $dps->badge = $request->get('badge');
-        $dps->status = $request->get('status');
         $dps->save();
 
         notify()->success(__('Dps plan created successfully!'));
@@ -118,6 +124,8 @@ class DpsPlanController extends Controller
             return redirect()->back();
         }
 
+        $input = $request->all();
+
         $dps = DpsPlan::findOrFail($id);
 
         $dps->name = $request->get('name');
@@ -129,12 +137,16 @@ class DpsPlanController extends Controller
         $dps->user_profit = $request->get('user_profit');
         $dps->total_mature_amount = $request->float('total_mature_amount');
         $dps->charge = $request->float('charge');
+        $dps->period = $request->float('period');
         $dps->delay_days = $request->integer('delay_days');
         $dps->charge_type = $request->get('charge_type');
         $dps->add_maturity_platform_fee = $request->get('add_maturity_platform_fee');
         $dps->maturity_platform_fee = $request->float('maturity_platform_fee');
         $dps->can_cancel = $request->get('can_cancel');
         $dps->cancel_type = $request->get('cancel_type');
+        $dps->start_date = $request->get('start_date');
+        $dps->end_date = $request->get('end_date');
+        $dps->period = $request->get('period');
         $dps->cancel_fee = $request->float('cancel_fee');
         $dps->cancel_days = $request->integer('cancel_days');
         $dps->cancel_fee_type = $request->get('cancel_fee_type');
@@ -154,7 +166,8 @@ class DpsPlanController extends Controller
         $dps->decrement_fee = $request->integer('decrement_fee');
         $dps->featured = $request->get('featured');
         $dps->badge = $request->get('badge');
-        $dps->status = $request->get('status');
+        $dps->status = $input['status'];
+        $dps->autostart_on_slots_completed = $request->get('autostart_on_slots_completed');
         $dps->save();
 
         notify()->success(__('Dps plan updated successfully!'));

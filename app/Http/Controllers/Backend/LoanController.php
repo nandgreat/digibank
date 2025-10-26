@@ -9,6 +9,7 @@ use App\Http\Controllers\Controller;
 use App\Models\LevelReferral;
 use App\Models\Loan;
 use App\Models\LoanPlan;
+use App\Models\LoanSchedule;
 use App\Models\LoanTransaction;
 use App\Models\Transaction;
 use App\Models\User;
@@ -141,6 +142,30 @@ class LoanController extends Controller
 
         return view('backend.loan.index', compact('loan', 'statusForFrontend'));
     }
+
+
+    public function schedule()
+    {
+        $schedules = LoanSchedule::all();
+
+        return view('backend.loan.schedule', compact('schedules'));
+    }
+
+    public function scheduleUpdate(Request $request)
+    {
+
+        $updateSchedules = $request->except('_token');
+        foreach ($updateSchedules as $name => $status) {
+            LoanSchedule::where('name', $name)->update([
+                'status' => $status,
+            ]);
+        }
+
+        notify()->success('FDR Schedule Update successfully');
+
+        return redirect()->back();
+    }
+
 
     public function details($id)
     {

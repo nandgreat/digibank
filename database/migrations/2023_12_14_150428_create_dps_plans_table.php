@@ -22,6 +22,9 @@ return new class extends Migration
             $table->double('interest_rate', 15, 8);
             $table->decimal('total_deposit');
             $table->decimal('user_profit', 15, 2);
+            $table->date('start_date')->nullable();
+            $table->date('end_date')->nullable();
+            $table->integer('total_number')->default(0);
             $table->decimal('total_mature_amount', 15, 2);
             $table->integer('delay_days')->nullable();
             $table->boolean('increment_charge_type')->default(false);
@@ -36,6 +39,7 @@ return new class extends Migration
             $table->integer('decrement_times')->default(0);
             $table->integer('increment_fee')->default(0);
             $table->integer('decrement_fee')->default(0);
+            $table->integer('period')->default(0);
             $table->boolean('can_cancel')->default(false);
             $table->enum('cancel_type', ['anytime', 'fixed'])->nullable();
             $table->string('cancel_days')->nullable();
@@ -49,7 +53,9 @@ return new class extends Migration
             $table->boolean('featured')->default(false);
             $table->boolean('is_upgrade')->default(false);
             $table->boolean('is_downgrade')->default(false);
-            $table->boolean('status')->default(0);
+            $table->boolean('week_schedule')->default(false);
+            $table->enum('status', ['not_started', 'running', 'completed', 'disabled', 'cancelled'])->default('not_started');
+            $table->boolean('autostart_on_slots_completed')->default(0);
             $table->timestamps();
         });
     }
@@ -61,6 +67,8 @@ return new class extends Migration
      */
     public function down()
     {
+        Schema::disableForeignKeyConstraints();
         Schema::dropIfExists('dps_plans');
+        Schema::enableForeignKeyConstraints();
     }
 };

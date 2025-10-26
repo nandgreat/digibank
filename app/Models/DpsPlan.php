@@ -17,6 +17,10 @@ class DpsPlan extends Model
         'interest_rate',
         'total_deposit',
         'user_profit',
+        'start_date',
+        'end_date',
+        'period',
+        'autostart_on_slots_completed',
         'total_mature_amount',
         'delay_days',
         'charge',
@@ -43,6 +47,7 @@ class DpsPlan extends Model
         'max_decrement_amount',
         'add_maturity_platform_fee',
         'maturity_platform_fee',
+        'week_schedule'
     ];
 
     public function scopeActive($query)

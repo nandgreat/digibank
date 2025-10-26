@@ -7,8 +7,8 @@ use App\Enums\TxnType;
 use App\Http\Controllers\Controller;
 use App\Models\Fdr;
 use App\Models\FdrPlan;
+use App\Models\FdrSchedule;
 use App\Models\FDRTransaction;
-use App\Models\LevelReferral;
 use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -66,7 +66,33 @@ class FdrController extends Controller
 
         $statusForFrontend = 'Completed';
 
+            Log::info("Completed the list");
+        Log::info($lists);
+
         return view('backend.fdr.index', compact('lists', 'statusForFrontend'));
+    }
+
+
+    public function schedule()
+    {
+        $schedules = FdrSchedule::all();
+
+        return view('backend.fdr.schedule', compact('schedules'));
+    }
+
+    public function scheduleUpdate(Request $request)
+    {
+
+        $updateSchedules = $request->except('_token');
+        foreach ($updateSchedules as $name => $status) {
+            FdrSchedule::where('name', $name)->update([
+                'status' => $status,
+            ]);
+        }
+
+        notify()->success('FDR Schedule Update successfully');
+
+        return redirect()->back();
     }
 
     public function close(Request $request)
@@ -100,6 +126,10 @@ class FdrController extends Controller
             ->paginate(10);
 
         $statusForFrontend = 'All';
+
+        Log::info($lists);
+
+        $lists = $lists->data;
 
         return view('backend.fdr.index', compact('lists', 'statusForFrontend'));
     }

@@ -140,6 +140,7 @@ Route::group(['prefix' => 'plan', 'as' => 'plan.'], function () {
         Route::get('/index', 'index')->name('index');
         Route::get('/create', 'create')->name('create');
         Route::post('/store', 'store')->name('store');
+
         Route::get('/edit/{id}', 'edit')->name('edit');
         Route::post('/update/{id}', 'update')->name('update');
         Route::delete('/destroy/{id}', 'destroy')->name('destroy');
@@ -162,6 +163,8 @@ Route::group(['prefix' => 'dps', 'as' => 'dps.', 'controller' => DpsController::
     Route::get('/ongoing', 'ongoing')->name('ongoing');
     Route::get('/payable', 'payable')->name('payable');
     Route::get('/complete', 'complete')->name('complete');
+    Route::get('/schedule', 'schedule')->name('schedule');
+    Route::post('/schedule-update', 'scheduleUpdate')->name('schedule.update');
     Route::get('/close', 'close')->name('close');
     Route::get('/details/{id}', 'details')->name('details');
     Route::get('/create/dps-request', 'createDpsRequest')->name('request.create');
@@ -173,6 +176,9 @@ Route::group(['prefix' => 'fdr', 'as' => 'fdr.', 'controller' => FdrController::
     Route::get('/all', 'all')->name('all');
     Route::get('/ongoing', 'ongoing')->name('ongoing');
     Route::get('/completed', 'completed')->name('completed');
+    Route::get('/schedule', 'schedule')->name('schedule');
+    Route::post('/schedule-update', 'scheduleUpdate')->name('schedule.update');
+
     Route::get('/close', 'close')->name('close');
     Route::get('/details/{id}', 'details')->name('details');
     Route::get('/create/fdr-request', 'createFdrRequest')->name('request.create');
@@ -187,6 +193,8 @@ Route::group(['prefix' => 'loan', 'as' => 'loan.', 'controller' => LoanControlle
     Route::get('/rejected', 'rejected')->name('rejected');
     Route::get('/approved', 'approved')->name('approved');
     Route::get('/payable', 'payable')->name('payable');
+    Route::get('/schedule', 'schedule')->name('schedule');
+    Route::post('/schedule-update', 'scheduleUpdate')->name('schedule.update');
     Route::get('/completed', 'completed')->name('completed');
     Route::get('/details/{id}', 'details')->name('details');
     Route::post('status', 'status')->name('status');

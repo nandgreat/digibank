@@ -33,7 +33,8 @@
                                     value="{{ oldSetting($field['name'],$section) }}"
                                     accept=".jpeg, .jpg, .png"
                                 />
-                                <label for="{{ __($field['name']) }}" @if(file_exists(base_path('assets/'.oldSetting($field['name'],$section)))) class="file-ok"
+                               
+                                <label for="{{ __($field['name']) }}" @if(file_exists(public_path(oldSetting($field['name'],$section)))) class="file-ok"
                                        style="background-image: url( {{asset(oldSetting($field['name'],$section)) }} )" @endif>
                                     <img
                                         class="upload-icon"

@@ -7,6 +7,7 @@ use App\Enums\TxnType;
 use App\Http\Controllers\Controller;
 use App\Models\Dps;
 use App\Models\DpsPlan;
+use App\Models\DpsSchedule;
 use App\Models\DpsTransaction;
 use App\Models\LevelReferral;
 use App\Models\User;
@@ -14,6 +15,7 @@ use App\Traits\NotifyTrait;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Validator;
 use Txn;
 
@@ -118,6 +120,29 @@ class DpsController extends Controller
 
         return view('backend.dps.index', compact('dpses', 'statusForFrontend'));
     }
+
+
+    public function schedule()
+    {
+        $schedules = DpsSchedule::all();
+
+        return view('backend.dps.schedule', compact('schedules'));
+    }
+
+    public function scheduleUpdate(Request $request)
+    {
+        $updateSchedules = $request->except('_token');
+        foreach ($updateSchedules as $name => $status) {
+            DpsSchedule::where('name', $name)->update([
+                'status' => $status,
+            ]);
+        }
+
+        notify()->success('DPS Schedule Update successfully');
+
+        return redirect()->back();
+    }
+
 
     public function details($id)
     {

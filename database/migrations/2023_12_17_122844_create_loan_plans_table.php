@@ -22,6 +22,8 @@ return new class extends Migration
             $table->integer('installment_intervel')->default(0);
             $table->integer('total_installment')->default(0);
             $table->float('admin_profit')->default(0.00);
+            $table->integer('total_number')->default(0);
+
             $table->text('instructions')->nullable();
             $table->integer('delay_days');
             $table->float('charge');
@@ -29,8 +31,12 @@ return new class extends Migration
             $table->integer('loan_fee')->nullable();
             $table->json('field_options');
             $table->string('badge')->nullable();
+            $table->enum('status', ['not_started', 'running', 'completed', 'disabled', 'cancelled'])->default('not_started');
             $table->boolean('featured')->default(false);
-            $table->boolean('status')->default(false);
+            $table->boolean('week_schedule')->default(false);
+            $table->boolean('autostart_on_slots_completed')->default(0);
+            $table->date('start_date')->nullable();
+            $table->date('end_date')->nullable();
             $table->timestamps();
         });
     }
@@ -42,6 +48,8 @@ return new class extends Migration
      */
     public function down()
     {
+        Schema::disableForeignKeyConstraints();
         Schema::dropIfExists('loan_plans');
+        Schema::enableForeignKeyConstraints();
     }
 };

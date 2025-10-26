@@ -44,20 +44,20 @@
                                     <div class="col-sm-6">
                                         <form action="{{ route('admin.referral.status') }}" method="post" id="referral-status">
                                             @csrf
-                                            <input type="hidden" name="type" value="referral_level">
+                                            <input type="hidden" name="type" value="referral_bounty">
                                             <div class="switch-field m-0">
                                                 <input
                                                     type="radio"
                                                     id="referral-1"
                                                     name="status"
-                                                    true />
-                                                <label for="dps-1" class="referral-status toggle-switch">{{ __('Active') }}</label>
+                                                    @checked(setting('referral_bounty')) />
+                                                <label for="referral-1" class="referral-status toggle-switch">{{ __('Active') }}</label>
                                                 <input
                                                     type="radio"
                                                     id="referral-0"
                                                     name="status"
-                                                    false />
-                                                <label for="dps-0" class="referral-status toggle-switch">{{ __('Deactive') }}</label>
+                                                    @checked(!setting('referral_bounty')) />
+                                                <label for="referral-0" class="referral-status toggle-switch">{{ __('Deactive') }}</label>
                                             </div>
                                         </form>
                                     </div>

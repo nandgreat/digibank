@@ -28,6 +28,7 @@ class LoanPlan extends Model
         'status',
         'badge',
         'featured',
+        'week_schedule',
     ];
 
     public function scopeActive($query)

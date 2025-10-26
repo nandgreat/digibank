@@ -50,6 +50,7 @@ return new class extends Migration
             $table->integer('maturity_platform_fee')->nullable();
             $table->string('badge')->nullable();
             $table->boolean('featured')->default(false);
+            $table->boolean('week_schedule')->default(false);
             $table->enum('status', ['not_started', 'running', 'completed', 'disabled', 'cancelled'])->default('not_started');
             $table->boolean('autostart_on_slots_completed')->default(0);
             $table->timestamps();
@@ -63,6 +64,8 @@ return new class extends Migration
      */
     public function down()
     {
+        Schema::disableForeignKeyConstraints();
         Schema::dropIfExists('fdr_plans');
+        Schema::enableForeignKeyConstraints();
     }
 };

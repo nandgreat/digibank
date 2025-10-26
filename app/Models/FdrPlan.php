@@ -46,7 +46,8 @@ class FdrPlan extends Model
         'maturity_platform_fee',
         'badge',
         'featured',
-        'autostart_on_slots_completed'
+        'autostart_on_slots_completed',
+        'week_schedule'
     ];
 
     public function scopeType($query, string $type)

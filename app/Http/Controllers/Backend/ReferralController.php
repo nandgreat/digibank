@@ -12,6 +12,7 @@ use Illuminate\Contracts\View\Factory;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rules\Enum;
 
@@ -116,6 +117,8 @@ class ReferralController extends Controller
 
     public function statusUpdate(Request $request)
     {
+
+        Log::info($request->all());
 
         $key = $request->type;
         $value = setting($key) ? 0 : 1;
