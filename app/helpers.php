@@ -248,14 +248,18 @@ if (! function_exists('creditReferralBonus')) {
     function creditReferralBonus($user, $type, $mainAmount, $depth = 1, $fromUser = null)
     {
 
+
+
         if ($user->ref_id !== null) {
 
-            $checkUserLevelRef = UserLevelReferral::where(['type' => $type, 'user_id' => $user->id])->first();
+
+            $checkUserLevelRef = UserLevelReferral::where(['type' => $type, 'user_id' => $user->ref_id])->first();
 
             if ($checkUserLevelRef) {
-                $level = UserLevelReferral::where(['type' => $type, 'user_id' => $user->id])->max('the_order') + 1;
 
-                $LevelReferral = UserLevelReferral::where(['type' => $type, 'user_id' => $user->id, 'the_order' => $depth])->first('bounty');
+                $level = UserLevelReferral::where(['type' => $type, 'user_id' => $user->ref_id])->max('the_order') + 1;
+
+                $LevelReferral = UserLevelReferral::where(['type' => $type, 'user_id' => $user->ref_id, 'the_order' => $depth])->first('bounty');
 
                 if ($depth <= $level && $LevelReferral) {
                     $referrer = \App\Models\User::find($user->ref_id);
@@ -265,17 +269,17 @@ if (! function_exists('creditReferralBonus')) {
 
                     $fromUserReferral = $fromUser == null ? $user : $fromUser;
 
-                    $description = ucwords($type) . ' Referral Bonus Via ' . $fromUserReferral->full_name . ' - Level ' . $depth;
+                    $description = ucwords($type) . ' Referral Bonus Via ' . $user->full_name . ' - Level ' . $depth;
 
                     Txn::new($amount, 0, $amount, 'System', $description, TxnType::Referral, TxnStatus::Success, null, null, $referrer->id, $fromUserReferral->id, 'User', [], 'none', $depth, $type, true);
 
                     $referrer->balance += $amount;
                     $referrer->save();
-                    creditReferralBonus($referrer, $type, $mainAmount, $level, $depth + 1, $user);
+                    creditReferralBonus($referrer, $type, $mainAmount, $depth + 1, $user);
                 }
             } else {
 
-                $level = LevelReferral::where(['type' => $type, 'user_id' => $user->id])->max('the_order') + 1;
+                $level = LevelReferral::where(['type' => $type])->max('the_order') + 1;
 
                 $LevelReferral = \App\Models\LevelReferral::where('type', $type)->where('the_order', $depth)->first('bounty');
 
@@ -287,13 +291,13 @@ if (! function_exists('creditReferralBonus')) {
 
                     $fromUserReferral = $fromUser == null ? $user : $fromUser;
 
-                    $description = ucwords($type) . ' Referral Bonus Via ' . $fromUserReferral->full_name . ' - Level ' . $depth;
+                    $description = ucwords($type) . ' Referral Bonus Via ' . $user->full_name . ' - Level ' . $depth;
 
                     Txn::new($amount, 0, $amount, 'System', $description, TxnType::Referral, TxnStatus::Success, null, null, $referrer->id, $fromUserReferral->id, 'User', [], 'none', $depth, $type, true);
 
                     $referrer->balance += $amount;
                     $referrer->save();
-                    creditReferralBonus($referrer, $type, $mainAmount, $level, $depth + 1, $user);
+                    creditReferralBonus($referrer, $type, $mainAmount, $depth + 1, $user);
                 }
             }
         }

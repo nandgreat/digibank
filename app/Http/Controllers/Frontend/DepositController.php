@@ -11,6 +11,7 @@ use App\Traits\ImageUpload;
 use App\Traits\NotifyTrait;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 
 class DepositController extends GatewayController
 {
@@ -45,10 +46,18 @@ class DepositController extends GatewayController
 
             $this->depositService->validate($user, $request);
 
+            Log::info("IIt go to this poiint");
+
             $response = $this->depositService->process($user, $request, $request->get('wallet_type', 'default'));
+
+            Log::info($response);
+
 
             return $response;
         } catch (\Exception $e) {
+
+            Log::info($e->getMessage());
+
             notify()->error($e->getMessage());
 
             return redirect()->back();

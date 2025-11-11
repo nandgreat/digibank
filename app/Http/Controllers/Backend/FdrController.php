@@ -129,8 +129,6 @@ class FdrController extends Controller
 
         Log::info($lists);
 
-        $lists = $lists->data;
-
         return view('backend.fdr.index', compact('lists', 'statusForFrontend'));
     }
 

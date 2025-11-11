@@ -11,6 +11,8 @@ use App\Models\User;
 use App\Traits\ImageUpload;
 use App\Traits\NotifyTrait;
 use App\Traits\Payment;
+use Exception;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\ValidationException;
 
 class DepositService
@@ -34,47 +36,54 @@ class DepositService
 
         if ($amount < $gatewayInfo->minimum_deposit || $amount > $gatewayInfo->maximum_deposit) {
             $currencySymbol = setting('currency_symbol', 'global');
-            $message = 'Please Deposit the Amount within the range '.$currencySymbol.$gatewayInfo->minimum_deposit.' to '.$currencySymbol.$gatewayInfo->maximum_deposit;
+            $message = 'Please Deposit the Amount within the range ' . $currencySymbol . $gatewayInfo->minimum_deposit . ' to ' . $currencySymbol . $gatewayInfo->maximum_deposit;
             throw ValidationException::withMessages(['error' => $message]);
         }
     }
 
     public function process(User $user, DepositRequest $input, $walletType = 'default')
     {
-        $gatewayInfo = DepositMethod::code($input['gateway_code'])->where('status', 1)->first();
-        $amount = $input['amount'];
-        $charge = $gatewayInfo->charge_type == 'percentage' ? (($gatewayInfo->charge / 100) * $amount) : $gatewayInfo->charge;
-        $finalAmount = (float) $amount + (float) $charge;
-        $payAmount = $finalAmount;
-        $type = TxnType::Deposit;
+        try {
+            $gatewayInfo = DepositMethod::code($input['gateway_code'])->where('status', 1)->first();
+            $amount = $input['amount'];
+            $charge = $gatewayInfo->charge_type == 'percentage' ? (($gatewayInfo->charge / 100) * $amount) : $gatewayInfo->charge;
+            $finalAmount = (float) $amount + (float) $charge;
+            $payAmount = $finalAmount;
+            $type = TxnType::Deposit;
 
-        $manualData = [];
+            $manualData = [];
 
-        if (isset($input['manual_data'])) {
-            $type = TxnType::ManualDeposit;
-            foreach ($input['manual_data'] as $key => $value) {
-                if (is_file($value)) {
-                    $manualData[$key] = self::imageUploadTrait($value);
-                }else{
-                    $manualData[$key] = $value;
+            if (isset($input['manual_data'])) {
+                $type = TxnType::ManualDeposit;
+                foreach ($input['manual_data'] as $key => $value) {
+                    if (is_file($value)) {
+                        $manualData[$key] = self::imageUploadTrait($value);
+                    } else {
+                        $manualData[$key] = $value;
+                    }
                 }
             }
+
+            $currency = $gatewayInfo->currency;
+            $txnInfo = (new Txn)->new($amount, $charge, $finalAmount, $gatewayInfo->gateway_code, 'Deposit With ' . $gatewayInfo->name, $type, TxnStatus::Pending, $currency, $payAmount, $user->id, null, 'User', $manualData, $walletType);
+
+            Log::info("Before checking auto gateway");
+            $result = self::depositAutoGateway($gatewayInfo->gateway_code, $txnInfo);
+            Log::info($result);
+
+            if (request()->expectsJson()) {
+                return [
+                    'redirect_url' => $result instanceof \Illuminate\Http\RedirectResponse ? $result->getTargetUrl() : null,
+                    'is_redirect' => $result instanceof \Illuminate\Http\RedirectResponse,
+                    'tnx' => $txnInfo['tnx'],
+                    'amount' => $amount . ' ' . $currency,
+                ];
+            }
+
+            return $result;
+        } catch (Exception $e) {
+            Log::error("We have an exception here");
+            throw new Exception($e->getMessage());
         }
-
-        $currency = $gatewayInfo->currency;
-        $txnInfo = (new Txn)->new($amount, $charge, $finalAmount, $gatewayInfo->gateway_code, 'Deposit With '.$gatewayInfo->name, $type, TxnStatus::Pending, $currency, $payAmount, $user->id, null, 'User', $manualData, $walletType);
-
-        $result = self::depositAutoGateway($gatewayInfo->gateway_code, $txnInfo);
-
-        if (request()->expectsJson()) {
-            return [
-                'redirect_url' => $result instanceof \Illuminate\Http\RedirectResponse ? $result->getTargetUrl() : null,
-                'is_redirect' => $result instanceof \Illuminate\Http\RedirectResponse,
-                'tnx' => $txnInfo['tnx'],
-                'amount' => $amount.' '.$currency,
-            ];
-        }
-
-        return $result;
     }
 }

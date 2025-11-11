@@ -1,4 +1,3 @@
-
 <div class="user-part-header">
     <div class="container-fluid">
         <div class="row">
@@ -27,27 +26,27 @@
                             </div>
                         </div>
                         @auth
-                            @php
-                                $userId = auth()->id();
-                                $notifications = App\Models\Notification::with('user')->where('for','user')->where('user_id', $userId)->latest()->take(10)->get();
-                                $totalUnread = App\Models\Notification::with('user')->where('for','user')->where('user_id', $userId)->where('read', 0)->count();
-                                $totalCount = App\Models\Notification::with('user')->where('for','user')->where('user_id', $userId)->get()->count();
-                            @endphp
-                            <div class="single-right user-notifications{{ $userId }}">
-                                @include('frontend.default.include.__user-notification-data',['notifications'=>$notifications,'totalUnread'=>$totalUnread,'totalCount'=>$totalCount])
-                            </div>
+                        @php
+                        $userId = auth()->id();
+                        $notifications = App\Models\Notification::with('user')->where('for','user')->where('user_id', $userId)->latest()->take(10)->get();
+                        $totalUnread = App\Models\Notification::with('user')->where('for','user')->where('user_id', $userId)->where('read', 0)->count();
+                        $totalCount = App\Models\Notification::with('user')->where('for','user')->where('user_id', $userId)->get()->count();
+                        @endphp
+                        <div class="single-right user-notifications{{ $userId }}">
+                            @include('frontend.default.include.__user-notification-data',['notifications'=>$notifications,'totalUnread'=>$totalUnread,'totalCount'=>$totalCount])
+                        </div>
                         @endauth
                         <div class="single-right">
                             @if(setting('language_switcher'))
-                                <div class="language-switcher">
-                                    <select class="langu-swit small" name="language" id=""
-                                            onchange="window.location.href=this.options[this.selectedIndex].value;">
-                                        @foreach(\App\Models\Language::where('status',true)->get() as $lang)
-                                            <option
-                                                value="{{ route('language-update',['name'=> $lang->locale]) }}" @selected( app()->getLocale() == $lang->locale )>{{$lang->name}}</option>
-                                        @endforeach
-                                    </select>
-                                </div>
+                            <div class="language-switcher">
+                                <select class="langu-swit small" name="language" id=""
+                                    onchange="window.location.href=this.options[this.selectedIndex].value;">
+                                    @foreach(\App\Models\Language::where('status',true)->get() as $lang)
+                                    <option
+                                        value="{{ route('language-update',['name'=> $lang->locale]) }}" @selected( app()->getLocale() == $lang->locale )>{{$lang->name}}</option>
+                                    @endforeach
+                                </select>
+                            </div>
                             @endif
                         </div>
                         <div class="single-right mob-650-none">
@@ -59,7 +58,7 @@
                             <div class="user-head-drop">
                                 <div class="dropdown">
                                     <button class="user-head-drop-btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                                        @if(auth()->user()->avatar != null && file_exists(base_path('assets/'.auth()->user()->avatar)))
+                                        @if(auth()->user()->avatar != null)
                                         <img class="user-icon" src="{{ asset(auth()->user()->avatar) }}" alt="">
                                         @else
                                         <img class="user-icon" src="{{ asset('front/images/user.jpg') }}" alt="">
@@ -69,7 +68,7 @@
                                     <div class="dropdown-menu">
                                         <div class="user-head-drop-top">
                                             <div class="icon">
-                                                @if(auth()->user()->avatar != null && file_exists(base_path('assets/'.auth()->user()->avatar)))
+                                                @if(auth()->user()->avatar != null)
                                                 <img src="{{ asset(auth()->user()->avatar) }}" alt="">
                                                 @else
                                                 <img src="{{ asset('front/images/user.jpg') }}" alt="">
@@ -87,13 +86,13 @@
                                             <li>
                                                 <a class="dropdown-item" href="{{ route('user.kyc') }}"><i data-lucide="file-text"></i><span>{{ __('ID Verification') }}</span>
                                                     @if(auth()->user()->kyc == \App\Enums\KYCStatus::Pending->value)
-                                                        <b class="verification pending">{{ __('Pending') }}</b>
+                                                    <b class="verification pending">{{ __('Pending') }}</b>
                                                     @endif
                                                     @if(auth()->user()->kyc == \App\Enums\KYCStatus::Verified->value)
-                                                        <b class="verification bg-success">{{ __('Approved') }}</b>
+                                                    <b class="verification bg-success">{{ __('Approved') }}</b>
                                                     @endif
                                                     @if(auth()->user()->kyc == \App\Enums\KYCStatus::NOT_SUBMITTED->value || auth()->user()->kyc == \App\Enums\KYCStatus::Failed->value)
-                                                        <b class="verification rejected">{{ __('Submit Now') }}</b>
+                                                    <b class="verification rejected">{{ __('Submit Now') }}</b>
                                                     @endif
                                                 </a>
                                             </li>

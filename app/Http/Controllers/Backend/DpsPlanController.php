@@ -58,8 +58,8 @@ class DpsPlanController extends Controller
         $dps->total_installment = $request->integer('total_installment');
         $dps->interest_rate = $request->float('interest_rate');
         $dps->total_deposit = $request->get('total_deposit');
-        $dps->start_date = $request->get('start_date');
-        $dps->end_date = $request->get('end_date');
+        $dps->start_date = $request->get('start_date') == '' ? null : $request->get('start_date');
+        $dps->end_date = $request->get('end_date') == '' ? null : $request->get('end_date');
         $dps->period = $request->get('period');
         $dps->autostart_on_slots_completed = $request->get('autostart_on_slots_completed');
         $dps->user_profit = $request->get('user_profit');
